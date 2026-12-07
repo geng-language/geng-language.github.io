@@ -39,24 +39,24 @@ geng = "0.6.0 <= v < 0.7.0"
 runtime = "node"
 
 [dependencies]
-"github.com/geng-language/url" = "6.0.0 <= v < 7.0.0"
+"github.com/gilramir/gren-argparse" = "3.0.0 <= v < 4.0.0"
 ```
 
 A package:
 
 ```toml
 [package]
-name = "github.com/geng-language/url"
-version = "6.0.0"
-summary = "Create and parse URLs."
-license = "BSD-3-Clause"
+name = "github.com/you/project-core"
+version = "0.1.0"
+summary = "The rules of the game, with no effects."
+license = "ISC"
 geng = "0.6.0 <= v < 0.7.0"
 
 [platform]
 runtime = "any"
 
 [modules]
-exposed = ["Url", "Url.Builder", "Url.Parser", "Url.Parser.Query"]
+exposed = ["Game", "Game.Board"]
 ```
 
 `runtime` and `target` are described in
@@ -66,16 +66,19 @@ live under `src/`.
 ## Packages
 
 - **A package is identified by a URL path**, such as
-  `github.com/geng-language/url` or `git.example.com/team/pkg`.
+  `github.com/you/project-core` or `git.example.com/team/pkg`.
 - **There is no registry.** Packages are fetched directly from git, so
   private packages on an internal server work the same way as public ones.
 - **Versions are resolved by minimal version selection**, as in Go: the
   build uses the oldest version that satisfies every requirement.
 - **`geng.lock` pins exact commits.** A build with a lock file does not
   contact git, and a tag that has moved since it was locked is refused.
-- **`core` comes with the compiler** and is not listed as a dependency.
+- **The standard packages come with the toolchain** (`core`, `node`,
+  `browser`, `os`, `test`, `url` and the rest) and are never listed as
+  dependencies: importing one of their modules is enough.
 - A `[sources]` table can point a package at a local path or another git
-  location, for development.
+  location, for development. How to lay out a repository of several
+  packages is in [Arranging a repository](@/docs/repositories.md).
 
 ## Formatter
 

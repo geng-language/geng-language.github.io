@@ -74,7 +74,7 @@ Geng values have fixed Erlang shapes, so Erlang code can use them directly:
 | `Array` | tuple |
 | `Dict`, `Set` | map |
 
-Beyond externs, the `github.com/geng-language/beam` package covers OTP: a
+Beyond externs, the standard `beam` package covers OTP: a
 Geng module can be a `gen_server` callback module started from an ordinary
 Erlang child specification, and Geng code can call, cast to and monitor
 Erlang processes.

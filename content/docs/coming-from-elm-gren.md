@@ -207,9 +207,11 @@ See [Interop](@/docs/interop.md).
 
 - The manifest is `geng.toml`. Source files end in `.geng`.
 - A package is identified by a URL path such as
-  `github.com/geng-language/url`. There is no registry: packages are fetched
+  `github.com/you/project-core`. There is no registry: packages are fetched
   from git, and `geng.lock` pins exact commits.
-- `core` comes with the compiler and is not listed as a dependency.
+- The standard packages (`core`, `node`, `browser`, `os`, `test`, `url`
+  and the rest) come with the toolchain and are never listed as
+  dependencies.
 - `geng fmt` is part of the compiler and has no options.
 - There is no REPL.
 

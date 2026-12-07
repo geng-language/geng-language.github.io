@@ -78,7 +78,7 @@ target = "beam"
 including the Erlang runtime and the files needed to upgrade a running node.
 A build with no `main` is an OTP application that Erlang code calls into.
 
-The `github.com/geng-language/beam` package gives Geng code access to OTP:
+The standard `beam` package gives Geng code access to OTP:
 `gen_server` callbacks written in Geng, processes, monitors, registered
 names, timers and supervision trees.
 
@@ -89,15 +89,13 @@ names, timers and supervision trees.
 geng = "0.6.0 <= v < 0.7.0"
 runtime = "os"
 target = "native"
-
-[dependencies]
-"github.com/geng-language/os" = "0.1.0 <= v < 0.2.0"
 ```
 
 Geng writes C and compiles it with the C compiler on your `PATH`: clang by
 default, or the one the `GENG_CC` environment variable names. `geng make
 Main` produces an executable, and `geng run Main` builds it and runs it.
-The `os` package gives a native program files, directories, processes, the
+The standard `os` package, which comes with the toolchain and needs no
+`[dependencies]` line, gives a native program files, directories, processes, the
 environment and paths. Every string the operating system hands back can also
 be read as raw bytes, for systems whose text is not UTF-8.
 
