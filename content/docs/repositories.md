@@ -6,9 +6,9 @@ weight = 15
 
 > [!NOTE]
 > Geng has not been released. This page describes the compiler as it
-> stands. Two changes have been decided and are not built yet: a package's
-> tests will live in the package, and a repository of several packages will
-> be one **workspace**. The last section says what they change.
+> stands. One change has been decided and is not built yet: a repository
+> of several packages will be one **workspace**. The last section says what
+> it changes.
 
 This page is about how to lay out a repository's directories and
 `geng.toml` files.
@@ -137,10 +137,8 @@ game-repo/
   core/             [package]  runtime = "any"      the rules
     geng.toml
     src/
-    tests/          [application]  runtime = "node"  core's tests
-      geng.toml
-      geng.lock
-      src/Test/*.geng
+    tests/                                          core's tests
+      *.geng
   web/              [package]  runtime = "browser"  externs: keys, sound
     geng.toml
     src/
@@ -168,9 +166,24 @@ runtime = "browser"
 "github.com/you/game-web" = { path = "../web" }
 ```
 
-**A package's tests are a project of their own.** `geng test` does not
-run in a package. So `core/tests/` is an application that depends on
-`core` with `path = ".."`.
+**A package's tests are in the package.** `geng test` in `core/` builds
+the modules in `core/tests/` against `core`, and runs them. They see
+`core`'s exposed modules, as a package that depends on it would.
+Dependencies only the tests use go under `[test-dependencies]`, and the
+package's own code cannot import them:
+
+```toml
+[test-dependencies]
+"github.com/someone/fixtures" = "1.0.0 <= v < 2.0.0"
+
+[test]
+runtimes = ["node", "os"]
+```
+
+A package is tested on its own runtime. A package of runtime `any` is
+tested on node, or on each runtime `[test] runtimes` names, one after
+another. The tests' builds keep their lock and cache in
+`core/.geng/test/<runtime>/`, so nothing beside `geng.toml` is written.
 
 **Paths are relative.** Write `path = "../core"`, not an absolute path.
 Then the repository builds wherever it is checked out.
@@ -178,13 +191,8 @@ Then the repository builds wherever it is checked out.
 **Each application has its own lock and `.geng/`.** A package shared by
 three applications is resolved and built three times.
 
-## What the decided changes will do
+## What has changed, and what is decided
 
-- **A package's tests go in the package**. They live in
-  `core/tests/` beside `core/src/`, with their own dependencies under
-  `[test-dependencies]`, and `geng test` runs in `core/`. A package of
-  runtime `any` names the runtimes to test on under `[test] runtimes`, or
-  is tested on node. `core/tests/geng.toml` and its lock go away.
 - **A workspace joins the repository**. A `geng.toml` at the
   root lists the members:
 
