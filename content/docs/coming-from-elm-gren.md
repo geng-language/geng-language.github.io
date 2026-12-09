@@ -212,6 +212,11 @@ See [Interop](@/docs/interop.md).
 - The standard packages (`core`, `node`, `browser`, `os`, `test`, `url`
   and the rest) come with the toolchain and are never listed as
   dependencies.
+- A module of your own may have the name of a standard module, `core`'s
+  `Dict` or `Time` included, and your imports then get yours. Only the eight
+  default imports (`Basics`, `Array`, `Maybe`, `Result`, `String`, `Char`,
+  `Debug`, `Inspect`) keep their names. Elm and Gren refuse every one of
+  `core`'s names. See [Module names](@/docs/repositories.md#module-names).
 - `geng fmt` is part of the compiler and has no options.
 - There is no REPL.
 
