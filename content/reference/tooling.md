@@ -25,7 +25,8 @@ One program does everything:
 
 `geng make` takes `--optimize` for a release build, which also refuses any
 use of `Debug`. On the native target, `--debug-info` keeps the generated C
-and compiles it for gdb, perf and gcov.
+and compiles it for gdb, perf and gcov; on the beam target it compiles the
+modules with `+debug_info`, for Concuerror, dialyzer and the debugger.
 
 There is no REPL.
 
