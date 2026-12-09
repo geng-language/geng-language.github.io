@@ -75,6 +75,10 @@ later =
 
 An integer literal that does not fit its type is a compile error.
 
+A pattern can match a negative number, which Gren refuses. Write the minus
+sign right before the digits, as in `-1 ->`, the way you would write the
+literal in an expression.
+
 Arithmetic never crashes and never produces a value outside its type:
 
 - `x // 0` is `0`, and `remainderBy 0 n` is `n`.
