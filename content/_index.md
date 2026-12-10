@@ -20,6 +20,58 @@ LLMs write much of our code.
 
 There is no `NULL` pointer, no exception to forget, and no case left unhandled. If a
 Geng program compiles, those crashes cannot happen.
+
+```geng
+type Shape
+    = Circle Float
+    | Rectangle { width : Float, height : Float }
+
+
+area : Shape -> Float
+area shape =
+    when shape is
+        Circle radius ->
+            3.14159 * radius * radius
+
+        Rectangle { width, height } ->
+            width * height
+
+
+describe : Array Shape -> String
+describe shapes =
+    when Array.maximum (Array.map area shapes) is
+        Just biggest ->
+            "The largest area is " ++ String.fromFloat biggest
+
+        Nothing ->
+            "There are no shapes"
+```
+
+A `when` has a branch for every case. An empty array has no largest area,
+and `Array.maximum` says so with `Nothing` rather than a null, so `describe`
+must handle it.
+
+<details class="more">
+<summary>What the compiler says when the <code>Nothing</code> branch is left out</summary>
+
+```
+-- MISSING PATTERNS ---------------------------------------------- src/Main.geng
+
+This `when` does not have branches for all possibilities:
+
+24|>    when Array.maximum (Array.map area shapes) is
+25|>        Just biggest ->
+26|>            "The largest area is " ++ String.fromFloat biggest
+
+Missing possibilities include:
+
+    Nothing
+
+I would have to crash if I saw one of those. Add branches for them!
+```
+
+</details>
+
 [What can still go wrong?](@/docs/error-handling.md#what-can-still-go-wrong)
 
 ## Runtime asserts, moved to compile time
