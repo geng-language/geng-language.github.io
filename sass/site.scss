@@ -519,6 +519,8 @@ a { color: var(--accent); }
   .d-bad-text { fill: var(--bad); }
   .d-fix-text { fill: var(--accent); }
 }
+/* The same drawing, smaller, where it illustrates rather than explains. */
+.diagram-small svg { max-width: 34rem; }
 
 /* An excerpt of the checks report on the home page. */
 .checks {

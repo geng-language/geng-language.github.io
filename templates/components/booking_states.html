@@ -1,10 +1,10 @@
-{#- Every state of two customers and one seat, for docs/explore.md: the path the
-    search reports, the two edges that break the rule with the first `book`,
-    and the two the fix adds. Drawn by hand from the search; the body is the
-    caption, in Markdown. Use it at most once per page: the SVG ids must be
-    unique. -#}
-{% component booking_states() %}
-<figure class="diagram">
+{#- Every state of two customers and one seat: the path the search reports,
+    the two edges that break the rule with the first `book`, and the two the
+    fix adds. Drawn by hand from the search; the body is the caption, in
+    Markdown. docs/explore.md shows it full size, and the home page with
+    size="small". Use it at most once per page: the SVG ids must be unique. -#}
+{% component booking_states(size="") %}
+<figure class="diagram{% if size %} diagram-{{ size }}{% endif %}">
 <svg viewBox="0 0 760 570" role="img" aria-labelledby="booking-states-title booking-states-desc" xmlns="http://www.w3.org/2000/svg">
 <title id="booking-states-title">Every state of two customers and one seat</title>
 <desc id="booking-states-desc">Eleven states, each the seats left and where Ann and Bo are. From the start, either customer looks and is shown the seat; from there either books, or the other looks. When both have been shown the seat and both book, the first version of book leaves -1 seats and two people holding tickets: the search reports that path, Ann looks, Bo looks, Ann books, Bo books. After the fix, the second click is told the seat is sold out, and the run ends with one customer holding the ticket and the other gone.</desc>

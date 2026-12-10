@@ -223,6 +223,13 @@ TLA+'s TLC, but the steps are your own Geng functions. In
 had reached: once a file operation could fail, a starting window could claim
 one that was still being forgotten.
 
+{% <booking_states size="small"> %}
+Every state of the guide's first example: two customers, one seat, and a
+ticket server's real booking function. The search reports the heavy path,
+where both book the last seat; after the fix, the second is told it is sold
+out.
+{% </booking_states> %}
+
 `geng simulate` (coming soon) does the same for whole programs whose effects
 run as `Task`s. A simulation build runs the clock, timers, file system, child
 processes and streams on a simulated world. It tries every order of events
