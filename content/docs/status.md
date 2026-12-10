@@ -32,6 +32,7 @@ names and options may still change.
 | [Affine builders](@/docs/builders.md) | Built: checked on every build and every target; `geng docs` and `geng package` report what each function does with its arguments |
 | `geng fmt` | Built |
 | `geng test` | Built, on every target |
+| [`Geng.Explore`](@/docs/explore.md): every order of a state machine's steps, in a test | Built, as the separate package `github.com/geng-language/explore` |
 | `geng protobuf` | Built |
 | Package manager (git-based, no registry) | Built; nothing published yet |
 | REPL | None, by design |

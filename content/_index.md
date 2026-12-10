@@ -20,9 +20,61 @@ LLMs write much of our code.
 
 There is no `NULL` pointer, no exception to forget, and no case left unhandled. If a
 Geng program compiles, those crashes cannot happen.
+
+```geng
+type Shape
+    = Circle Float
+    | Rectangle { width : Float, height : Float }
+
+
+area : Shape -> Float
+area shape =
+    when shape is
+        Circle radius ->
+            3.14159 * radius * radius
+
+        Rectangle { width, height } ->
+            width * height
+
+
+describe : Array Shape -> String
+describe shapes =
+    when Array.maximum (Array.map area shapes) is
+        Just biggest ->
+            "The largest area is " ++ String.fromFloat biggest
+
+        Nothing ->
+            "There are no shapes"
+```
+
+A `when` has a branch for every case. An empty array has no largest area,
+and `Array.maximum` says so with `Nothing` rather than a null, so `describe`
+must handle it.
+
+<details class="more">
+<summary>What the compiler says when the <code>Nothing</code> branch is left out</summary>
+
+```
+-- MISSING PATTERNS ---------------------------------------------- src/Main.geng
+
+This `when` does not have branches for all possibilities:
+
+24|>    when Array.maximum (Array.map area shapes) is
+25|>        Just biggest ->
+26|>            "The largest area is " ++ String.fromFloat biggest
+
+Missing possibilities include:
+
+    Nothing
+
+I would have to crash if I saw one of those. Add branches for them!
+```
+
+</details>
+
 [What can still go wrong?](@/docs/error-handling.md#what-can-still-go-wrong)
 
-## Runtime asserts, moved to compile time
+## Asserts, checked at compile time
 
 Other languages check many things with an assert while the program runs: is
 this index in range? is this array empty? is this number between 0 and 100?
@@ -145,99 +197,6 @@ is what lets every read of a screen row be proved inside the buffer. See
 
 </details>
 
-### Overflow bugs
-
-Binary search is one of the first algorithms anyone learns, and for decades
-the textbook version had a bug. Its middle index is `(low + high) / 2`, and
-on an array of about a billion elements or more, `low + high` overflows. In
-2006 Joshua Bloch, who wrote the binary search in Java's standard library,
-[reported](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/)
-that his own version had it, "lying in wait for nine years or so" until it
-broke someone's program. Geng's compiler finds it, and proves the fixed
-version:
-
-```geng
-searchBetween : (items : Array Int) -> Int -> (low : Int where 0 <= low) -> (high : Int where high < Array.length items) -> Maybe Int
-searchBetween items target low high =
-    if low > high then
-        Nothing
-
-    else
-        let
-            -- this was fixed so it cannot overflow
-            mid =
-                low + (high - low) // 2
-
-        ...
-```
-
-<details class="more">
-<summary>The bug, the compiler's error, and the proof</summary>
-
-Geng's `Int` is 32-bit, as Java's is, so the same line overflows here too.
-The difference is that the compiler finds it. Write the textbook version and
-the program doesn't build:
-
-```
--- ARITHMETIC MAY WRAP ------------------------------------------- src/Main.geng
-
-I cannot show that `low + high` stays inside `Int` here:
-
-19|                 (low + high) // 2
-                    ^^^^^^^^^^^^
-
-What I know here:
-
-    0 <= low                     from the refinement on `low`
-    high < Array.length items    from the refinement on `high`
-    low <= Array.length items    inferred for the loop `searchBetween`
-    low <= high                  from the test on line 13
-
-With `Array.length items = 2147483647`, `high = 2147483646` and `low = 2`, `low +
-high` is 2147483648, past the largest `Int`, 2147483647.
-
-`low + (high - low) // 2` is the same value and cannot wrap.
-```
-
-It names values that break it, and the fix. With that fix, the compiler
-proves the whole search: no sum overflows, every recursive call keeps `low`
-and `high` in their ranges, and `Array.getProven` reads inside the array, so
-the read needs no `Maybe` and no bounds check at run time. Nobody wrote the
-loop's invariant (`low <= Array.length items`); the compiler worked it out.
-
-```geng
-search : Array Int -> Int -> Maybe Int
-search items target =
-    searchBetween items target 0 (Array.length items - 1)
-
-
-searchBetween : (items : Array Int) -> Int -> (low : Int where 0 <= low) -> (high : Int where high < Array.length items) -> Maybe Int
-searchBetween items target low high =
-    if low > high then
-        Nothing
-
-    else
-        let
-            -- this was fixed so it cannot overflow
-            mid =
-                low + (high - low) // 2
-
-            -- proved inside the array: no Maybe, no check at run time
-            value =
-                Array.getProven mid items
-        in
-        if value == target then
-            Just mid
-
-        else if value < target then
-            searchBetween items target (mid + 1) high
-
-        else
-            searchBetween items target low (mid - 1)
-```
-
-</details>
-
 Geng is not a proof assistant like [Lean](https://lean-lang.org/) or
 [Rocq](https://rocq-prover.org/). You don't write proofs, and
 the compiler doesn't claim your program does what you meant. Its rules are
@@ -248,44 +207,108 @@ value, and a solver checks it with no proof written by hand. Geng's solver
 reasons about whole numbers (lengths, indexes, counts and ranges), and when it
 can't show a rule holds, the program doesn't build.
 
+## Every order, not just the ones you thought of
+
+Some bugs show up only when things happen in an unlucky order: two people
+book the last seat at once, a process dies between two writes, a retry gives
+up just as the answer arrives. A unit test checks the orders you thought of.
+Geng's tools try all of them, on your real code rather than on a separate
+model of it.
+
+[`Geng.Explore`](@/docs/explore.md) runs a state machine through every order
+of its steps inside `geng test`, and a broken rule fails the test with the
+shortest list of steps that reaches it. It works like a model checker such as
+TLA+'s TLC, but the steps are your own Geng functions. In
+[puritty](https://github.com/gilramir/puritty) it found a race no other test
+had reached: once a file operation could fail, a starting window could claim
+one that was still being forgotten.
+
+{% <booking_states size="small"> %}
+Every state of the guide's first example: two customers, one seat, and a
+ticket server's real booking function. The search reports the heavy path,
+where both book the last seat; after the fix, the second is told it is sold
+out.
+{% </booking_states> %}
+
+[`geng simulate`](@/docs/simulation.md) does the same for whole programs whose
+effects run as `Task`s. A simulation build runs the clock, timers, file
+system, child processes and streams on a simulated world. It tries every order
+of events within a growing bound, then random seeds. A failure prints what
+happened, step by step, and a string that replays that exact run. Geng's own
+compiler runs under it, from `geng make` to the finished program, and one
+simulated fault found a build that left its lock file empty.
+
+For a design that spans several programs, a TLA+ model is still the right
+tool. Our model of the
+[Story-Point Saloon](https://github.com/gilramir/story-point-saloon)'s server
+found three faults. Explore and simulate check the code itself, which a model
+can drift away from. On the BEAM target, `--debug-info` lets
+[Concuerror](https://concuerror.com/) explore the compiled program.
+
 ## A report for you, and for your LLM
 
 Code an LLM writes compiles, reads well, and can still hide a
-`Maybe.withDefault 0` that has a code smell. The checks report (coming soon) lists
-what the compiler proved, function by function. It also lists every fallback
-in the program, a `Nothing` branch or a default value, and says which ones
-can never run and which ones can. You can see where the program relies on a
-proof and where it relies on a fallback, without reading every line. The same
-report is something the LLM can act on: turn a reachable fallback into a rule
-the compiler checks, build again, and watch the count go down.
+`Maybe.withDefault 0` that quietly turns a missing value into a wrong
+answer. `geng checks` finds every such fallback, a default value or a
+`Nothing` branch, and says whether it can ever run, and when. Here are two
+functions that end the same way:
 
-From the report for [puritty](https://github.com/gilramir/puritty), a
-terminal emulator written in Geng:
+```geng
+{-| The first score, or 0 when there are none. -}
+firstScore : Array Int -> Int
+firstScore scores =
+    Array.first scores
+        |> Maybe.withDefault 0
 
-<div class="checks" role="figure" aria-label="An excerpt of the checks report for puritty">
-<div class="checks-head"><span class="checks-prompt">$ geng checks</span><span class="checks-scope">puritty · vt, the terminal core</span></div>
+
+{-| The middle of a list that is never empty. -}
+middle : (scores : Array Int where Array.length scores > 0) -> Int
+middle scores =
+    Array.get (Array.length scores // 2) scores
+        |> Maybe.withDefault 0
+
+
+total : Int
+total =
+    firstScore [ 3, 1 ] + middle [ 4, 5, 6 ]
+```
+
+<div class="checks" role="figure" aria-label="What geng checks reports for this program">
+<div class="checks-head"><span class="checks-prompt">$ geng checks Main</span><span class="checks-scope">scores</span></div>
 <div class="checks-totals">
-<span class="checks-total held"><b>107</b> checks hold</span>
-<span class="checks-total never"><b>14</b> fallbacks never run</span>
-<span class="checks-total reach"><b>180</b> can run</span>
-<span class="checks-total open"><b>14</b> open</span>
+<span class="checks-total held"><b>1</b> checks hold</span>
+<span class="checks-total never"><b>1</b> fallbacks never run</span>
+<span class="checks-total reach"><b>1</b> can run</span>
+<span class="checks-total open"><b>0</b> open</span>
 </div>
-<div class="checks-module">Vt.Charset</div>
-<div class="checks-row"><span class="chip held">checks hold</span><code class="checks-def">go</code><span class="checks-line"></span><span class="checks-what">1 read in range · 21 contract checks · 10 sums cannot wrap · 1 fallback never runs</span></div>
-<div class="checks-module">Vt.View</div>
-<div class="checks-row"><span class="chip never">never runs</span><code class="checks-def">cellAt</code><span class="checks-line">:1092</span><span class="checks-what">the default of <code>withDefault</code> is never used</span></div>
-<div class="checks-row"><span class="chip open">open</span><code class="checks-def">cellAt</code><span class="checks-line">:1089</span><span class="checks-what"><code>row + x</code> can wrap, when <code>row = -2147483648</code>, <code>x = -1</code></span></div>
-<div class="checks-module">Vt.Cursor</div>
-<div class="checks-row"><span class="chip reach">can run</span><code class="checks-def">param</code><span class="checks-line">:86</span><span class="checks-what">the <code>Nothing</code> branch runs when <code>Array.length params = 0</code></span></div>
+<div class="checks-module">Main</div>
+<div class="checks-row"><span class="chip reach">can run</span><code class="checks-def">firstScore</code><span class="checks-line">:10</span><span class="checks-what">the default of <code>Maybe.withDefault</code> is used when <code>Array.length scores = 0</code></span></div>
+<div class="checks-row"><span class="chip never">never runs</span><code class="checks-def">middle</code><span class="checks-line">:17</span><span class="checks-what">the default of <code>Maybe.withDefault</code> is never used</span></div>
+<div class="checks-row"><span class="chip held">checks hold</span><code class="checks-def">total</code><span class="checks-line"></span><span class="checks-what">1 refined condition met</span></div>
 </div>
 
-The first is the EUC-KR decoder: its table read is proved in range, because
-the decoder's state carries a rule the compiler checks at every step. The
-last is a fallback that runs by design, when an escape sequence leaves out its
-parameter, and the report shows the values that reach it so you can decide
-that at a glance.
+The two functions look alike, and the report tells them apart.
+`firstScore`'s 0 can be returned, and only for an empty list: is 0 the right
+answer there, or should the caller have known there were no scores?
+`middle`'s 0 never can, because the rule on its argument says the list is
+not empty, and the call in `total` was checked against that rule.
+
+Each row is one of four kinds:
+
+- **checks hold**: every rule the function relies on is proved.
+- **never runs**: a fallback the compiler proved can't be reached.
+- **can run**: a fallback that can be reached, with the values that reach it.
+- **open**: something the compiler couldn't settle, such as a sum that might
+  overflow, with values that break it.
+
+The *can run* rows are your review list: each place the program may fall
+back on a default instead of failing, and the input that makes it. You read
+those rows instead of every line. An LLM can work through the same list:
+turn a reachable fallback into a rule the compiler checks, build again, and
+watch the row move to *never runs*.
 [Case study: puritty's checks, round by round](@/docs/checks-report.md)
-follows how puritty used it over nine rounds.
+follows a terminal emulator, written largely by an LLM, through nine rounds
+of that.
 
 ## Reliable everywhere
 

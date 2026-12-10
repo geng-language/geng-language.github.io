@@ -16,6 +16,7 @@ One program does everything:
 | `geng make <Module>` | compile a program whose `main` is in `<Module>` |
 | `geng run <Module>` | compile and run it |
 | `geng test` | build and run the project's tests, on its target |
+| `geng simulate <Module>` | run the module's simulations on a simulated world, every order of their events, then seeds |
 | `geng release` | build an OTP release (BEAM only) |
 | `geng fmt` | format source files |
 | `geng protobuf` | generate Geng modules from `.proto` files |
@@ -25,7 +26,8 @@ One program does everything:
 
 `geng make` takes `--optimize` for a release build, which also refuses any
 use of `Debug`. On the native target, `--debug-info` keeps the generated C
-and compiles it for gdb, perf and gcov.
+and compiles it for gdb, perf and gcov; on the beam target it compiles the
+modules with `+debug_info`, for Concuerror, dialyzer and the debugger.
 
 There is no REPL.
 

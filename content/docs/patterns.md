@@ -97,6 +97,7 @@ weight = 50
 
 - Writing a unit test.
 - Testing a function that returns `Result`.
+- Testing every order of a state machine's steps: see [Testing every order](@/docs/explore.md).
 
 ### Open questions
 
