@@ -571,6 +571,6 @@ that each is a behaviour the specification allows.
 A path that uses both: a specification while the design is open, then the
 code as a step function, explored with `Geng.Explore`, which goes on
 checking it as it changes. For a whole program whose effects run as `Task`s,
-`geng simulate` (coming soon) runs the real program, rather than a step
-function, in a simulated world: a clock, a file system and child processes
+[`geng simulate`](@/docs/simulation.md) runs the real program, rather than a
+step function, in a simulated world: a clock, a file system and child processes
 whose order of events it searches.

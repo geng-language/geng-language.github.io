@@ -230,13 +230,13 @@ where both book the last seat; after the fix, the second is told it is sold
 out.
 {% </booking_states> %}
 
-`geng simulate` (coming soon) does the same for whole programs whose effects
-run as `Task`s. A simulation build runs the clock, timers, file system, child
-processes and streams on a simulated world. It tries every order of events
-within a growing bound, then random seeds. A failure prints what happened,
-step by step, and a string that replays that exact run. Geng's own compiler
-runs under it, and the search checks two builds racing to fetch the same
-package into its cache.
+[`geng simulate`](@/docs/simulation.md) does the same for whole programs whose
+effects run as `Task`s. A simulation build runs the clock, timers, file
+system, child processes and streams on a simulated world. It tries every order
+of events within a growing bound, then random seeds. A failure prints what
+happened, step by step, and a string that replays that exact run. Geng's own
+compiler runs under it, from `geng make` to the finished program, and one
+simulated fault found a build that left its lock file empty.
 
 For a design that spans several programs, a TLA+ model is still the right
 tool. Our model of the
