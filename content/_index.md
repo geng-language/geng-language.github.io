@@ -74,7 +74,7 @@ I would have to crash if I saw one of those. Add branches for them!
 
 [What can still go wrong?](@/docs/error-handling.md#what-can-still-go-wrong)
 
-## Runtime asserts, moved to compile time
+## Asserts, checked at compile time
 
 Other languages check many things with an assert while the program runs: is
 this index in range? is this array empty? is this number between 0 and 100?
