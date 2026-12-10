@@ -502,6 +502,22 @@ a { color: var(--accent); }
   .d-door { fill: var(--accent); }
   .d-line { stroke: var(--muted); stroke-width: 2; }
   .d-arrowhead { fill: var(--muted); }
+  /* A state graph (docs/explore.md): states as chips, the start in the accent,
+     a broken state and the edges into it in the report's red, a path the search
+     reports heavy, and edges a fix adds dashed in the accent. */
+  .d-label-sm { font-size: 13px; font-weight: 700; }
+  .d-node-start { stroke: var(--accent); stroke-width: 2.5; }
+  .d-node-bad { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2.5; }
+  .d-edge-found { stroke: var(--fg); stroke-width: 3; }
+  .d-arrowhead-found { fill: var(--fg); }
+  .d-edge-bad { stroke: var(--bad); stroke-width: 2; }
+  .d-edge-heavy { stroke-width: 3.5; }
+  .d-arrowhead-bad { fill: var(--bad); }
+  .d-edge-fix { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+  .d-arrowhead-fix { fill: var(--accent); }
+  .d-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  .d-bad-text { fill: var(--bad); }
+  .d-fix-text { fill: var(--accent); }
 }
 
 /* An excerpt of the checks report on the home page. */

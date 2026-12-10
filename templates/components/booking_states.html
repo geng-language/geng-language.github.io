@@ -1,0 +1,96 @@
+{#- Every state of two customers and one seat, for docs/explore.md: the path the
+    search reports, the two edges that break the rule with the first `book`,
+    and the two the fix adds. Drawn by hand from the search; the body is the
+    caption, in Markdown. Use it at most once per page: the SVG ids must be
+    unique. -#}
+{% component booking_states() %}
+<figure class="diagram">
+<svg viewBox="0 0 760 570" role="img" aria-labelledby="booking-states-title booking-states-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="booking-states-title">Every state of two customers and one seat</title>
+<desc id="booking-states-desc">Eleven states, each the seats left and where Ann and Bo are. From the start, either customer looks and is shown the seat; from there either books, or the other looks. When both have been shown the seat and both book, the first version of book leaves -1 seats and two people holding tickets: the search reports that path, Ann looks, Bo looks, Ann books, Bo books. After the fix, the second click is told the seat is sold out, and the run ends with one customer holding the ticket and the other gone.</desc>
+<defs>
+<marker id="booking-states-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="d-arrowhead" d="M0 0L10 5L0 10z"/></marker>
+<marker id="booking-states-arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="d-arrowhead-bad" d="M0 0L10 5L0 10z"/></marker>
+<marker id="booking-states-arrow-fix" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="d-arrowhead-fix" d="M0 0L10 5L0 10z"/></marker>
+<marker id="booking-states-arrow-found" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="d-arrowhead-found" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<line class="d-edge-found" x1="380" y1="81" x2="240" y2="132" marker-end="url(#booking-states-arrow-found)"/>
+<line class="d-line" x1="380" y1="81" x2="520" y2="132" marker-end="url(#booking-states-arrow)"/>
+<line class="d-line" x1="240" y1="196" x2="110" y2="247" marker-end="url(#booking-states-arrow)"/>
+<line class="d-edge-found" x1="240" y1="196" x2="380" y2="247" marker-end="url(#booking-states-arrow-found)"/>
+<line class="d-line" x1="520" y1="196" x2="380" y2="247" marker-end="url(#booking-states-arrow)"/>
+<line class="d-line" x1="520" y1="196" x2="650" y2="247" marker-end="url(#booking-states-arrow)"/>
+<line class="d-edge-found" x1="380" y1="311" x2="285" y2="362" marker-end="url(#booking-states-arrow-found)"/>
+<line class="d-line" x1="380" y1="311" x2="475" y2="362" marker-end="url(#booking-states-arrow)"/>
+<line class="d-line" x1="110" y1="311" x2="110" y2="477" marker-end="url(#booking-states-arrow)"/>
+<line class="d-line" x1="650" y1="311" x2="650" y2="477" marker-end="url(#booking-states-arrow)"/>
+<line class="d-edge-bad d-edge-heavy" x1="285" y1="426" x2="380" y2="477" marker-end="url(#booking-states-arrow-bad)"/>
+<line class="d-edge-bad" x1="475" y1="426" x2="380" y2="477" marker-end="url(#booking-states-arrow-bad)"/>
+<line class="d-edge-fix" x1="285" y1="426" x2="110" y2="477" marker-end="url(#booking-states-arrow-fix)"/>
+<line class="d-edge-fix" x1="475" y1="426" x2="650" y2="477" marker-end="url(#booking-states-arrow-fix)"/>
+<text class="d-small d-halo" x="300" y="112" text-anchor="end">Ann looks</text>
+<text class="d-small d-halo" x="460" y="112" text-anchor="start">Bo looks</text>
+<text class="d-small d-halo" x="165" y="226" text-anchor="end">Ann books</text>
+<text class="d-small d-halo" x="320" y="226" text-anchor="start">Bo looks</text>
+<text class="d-small d-halo" x="440" y="226" text-anchor="end">Ann looks</text>
+<text class="d-small d-halo" x="595" y="226" text-anchor="start">Bo books</text>
+<text class="d-small d-halo" x="322" y="342" text-anchor="end">Ann books</text>
+<text class="d-small d-halo" x="438" y="342" text-anchor="start">Bo books</text>
+<text class="d-small d-halo" x="118" y="341" text-anchor="start">Bo looks: none left</text>
+<text class="d-small d-halo" x="642" y="341" text-anchor="end">Ann looks: none left</text>
+<text class="d-small d-halo d-bad-text" x="322" y="456" text-anchor="end">Bo books</text>
+<text class="d-small d-halo d-bad-text" x="438" y="456" text-anchor="start">Ann books</text>
+<text class="d-small d-halo d-fix-text" x="188" y="456" text-anchor="end">sold out</text>
+<text class="d-small d-halo d-fix-text" x="572" y="456" text-anchor="start">sold out</text>
+<rect class="d-chip d-node-start" x="305" y="19" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="380" y="37" text-anchor="middle">1 seat left</text>
+<text class="d-small d-on-chip" x="380" y="55" text-anchor="middle">Ann: browsing</text>
+<text class="d-small d-on-chip" x="380" y="73" text-anchor="middle">Bo: browsing</text>
+<rect class="d-chip" x="165" y="134" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="240" y="152" text-anchor="middle">1 seat left</text>
+<text class="d-small d-on-chip" x="240" y="170" text-anchor="middle">Ann: shown</text>
+<text class="d-small d-on-chip" x="240" y="188" text-anchor="middle">Bo: browsing</text>
+<rect class="d-chip" x="445" y="134" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="520" y="152" text-anchor="middle">1 seat left</text>
+<text class="d-small d-on-chip" x="520" y="170" text-anchor="middle">Ann: browsing</text>
+<text class="d-small d-on-chip" x="520" y="188" text-anchor="middle">Bo: shown</text>
+<rect class="d-chip" x="35" y="249" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="110" y="267" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="110" y="285" text-anchor="middle">Ann: holding</text>
+<text class="d-small d-on-chip" x="110" y="303" text-anchor="middle">Bo: browsing</text>
+<rect class="d-chip" x="305" y="249" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="380" y="267" text-anchor="middle">1 seat left</text>
+<text class="d-small d-on-chip" x="380" y="285" text-anchor="middle">Ann: shown</text>
+<text class="d-small d-on-chip" x="380" y="303" text-anchor="middle">Bo: shown</text>
+<rect class="d-chip" x="575" y="249" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="650" y="267" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="650" y="285" text-anchor="middle">Ann: browsing</text>
+<text class="d-small d-on-chip" x="650" y="303" text-anchor="middle">Bo: holding</text>
+<rect class="d-chip" x="210" y="364" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="285" y="382" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="285" y="400" text-anchor="middle">Ann: holding</text>
+<text class="d-small d-on-chip" x="285" y="418" text-anchor="middle">Bo: shown</text>
+<rect class="d-chip" x="400" y="364" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="475" y="382" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="475" y="400" text-anchor="middle">Ann: shown</text>
+<text class="d-small d-on-chip" x="475" y="418" text-anchor="middle">Bo: holding</text>
+<rect class="d-chip" x="35" y="479" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="110" y="497" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="110" y="515" text-anchor="middle">Ann: holding</text>
+<text class="d-small d-on-chip" x="110" y="533" text-anchor="middle">Bo: left</text>
+<rect class="d-node-bad" x="305" y="479" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip d-bad-text" x="380" y="497" text-anchor="middle">−1 seats left</text>
+<text class="d-small d-on-chip" x="380" y="515" text-anchor="middle">Ann: holding</text>
+<text class="d-small d-on-chip" x="380" y="533" text-anchor="middle">Bo: holding</text>
+<rect class="d-chip" x="575" y="479" width="150" height="62" rx="10"/>
+<text class="d-label-sm d-on-chip" x="650" y="497" text-anchor="middle">0 seats left</text>
+<text class="d-small d-on-chip" x="650" y="515" text-anchor="middle">Ann: left</text>
+<text class="d-small d-on-chip" x="650" y="533" text-anchor="middle">Bo: holding</text>
+</svg>
+<figcaption>
+
+{{ body | safe }}
+
+</figcaption>
+</figure>
+{% endcomponent booking_states %}

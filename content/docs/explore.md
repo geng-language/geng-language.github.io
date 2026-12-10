@@ -39,43 +39,86 @@ point `[sources]` at a checkout of Geng's repository, where the package is
 
 ## A first machine: the last seat
 
-One seat is left, and two people, Ann and Bo, want it. Each person first
-looks to see whether a seat is free, then books it. Those are two separate
-steps, as they would be on a web page that shows the seat and then takes a
-click.
+### The program
 
-The state holds the number of seats, where each person is, and the steps so
-far, so that a failure can say how it got there:
+The program under test is a ticket server's booking logic. The server keeps
+one `Show` for each performance. A customer's web page asks the server how
+many seats are left and, if any are, shows a Book button. A click on the
+button sends a booking request. The server handles requests one at a time,
+each with a pure function from the show as it stands:
+
+```geng
+module Booking exposing (Show, Answer(..), seatsLeft, book)
+
+
+type alias Show =
+    { seatsLeft : Int }
+
+
+type Answer
+    = Booked
+    | SoldOut
+
+
+{-| The page asks how many seats are left. -}
+seatsLeft : Show -> Int
+seatsLeft show =
+    show.seatsLeft
+
+
+{-| The customer clicked Book. -}
+book : Show -> { show : Show, answer : Answer }
+book show =
+    { show = { show | seatsLeft = show.seatsLeft - 1 }, answer = Booked }
+```
+
+`book` trusts the page: a page shows the button only when a seat was free,
+so `book` does not look again. Each request on its own is handled
+correctly. The question is what happens when two customers' requests
+interleave, and nothing in `Booking` itself can answer that.
+
+### The test plays the customers
+
+The test is a state machine around the server. Its state is the server's
+`Show`, where each customer is, and the steps so far, so that a failure can
+say how it got there. Two customers, Ann and Bo, want the last seat. Each is
+browsing, has been shown a seat, holds a ticket, or has left:
 
 ```geng
 type Place
     = Browsing
-    | Seen
-    | Done
+    | Shown
+    | Holding
+    | Left
 
 
 type Choice
     = Look Int
-    | Book Int
+    | Click Int
 
 
 type alias Node =
-    { seats : Int
+    { show : Booking.Show
     , people : Array Place
     , steps : Array String
     }
 
 
+seats : Int
+seats =
+    1
+
+
 start : Explore.Stepped Node
 start =
-    { node = { seats = 1, people = [ Browsing, Browsing ], steps = [] }
+    { node = { show = { seatsLeft = seats }, people = [ Browsing, Browsing ], steps = [] }
     , broken = Nothing
     }
 ```
 
-The choices open at a state are what each person can do next. A person who
-is browsing can look, one who has seen a seat can book it, and one who is
-done can do nothing:
+The choices open at a state are what each customer can do next. One who is
+browsing can look, one who has been shown a seat can click Book, and one who
+holds a ticket or has left is done:
 
 ```geng
 choicesAt : Node -> Array Choice
@@ -87,17 +130,19 @@ choicesAt n =
                     Browsing ->
                         [ Look i ]
 
-                    Seen ->
-                        [ Book i ]
+                    Shown ->
+                        [ Click i ]
 
-                    Done ->
+                    _ ->
                         []
             )
         |> Array.flatten
 ```
 
-The step takes a choice. It answers the new state and, if a rule broke,
-what broke. Here the rule is that the seats never go below zero:
+The step takes a choice and sends the customer's request to the real
+`Booking` functions. It answers the new state and, if a rule broke, what
+broke. The rule is about the whole system, not about one request: no more
+people hold tickets than there were seats.
 
 ```geng
 step : Choice -> Node -> Explore.Stepped Node
@@ -106,19 +151,31 @@ step choice n =
         next =
             when choice is
                 Look i ->
-                    if n.seats > 0 then
-                        moved i Seen (name i ++ " sees a seat") n
+                    if Booking.seatsLeft n.show > 0 then
+                        moved i Shown (name i ++ " is shown a seat") n
 
                     else
-                        moved i Done (name i ++ " sees none left") n
+                        moved i Left (name i ++ " is shown none left") n
 
-                Book i ->
-                    moved i Done (name i ++ " books it") { n | seats = n.seats - 1 }
+                Click i ->
+                    let
+                        handled =
+                            Booking.book n.show
+                    in
+                    when handled.answer is
+                        Booking.Booked ->
+                            moved i Holding (name i ++ " books it") { n | show = handled.show }
+
+                        Booking.SoldOut ->
+                            moved i Left (name i ++ " is told it is sold out") { n | show = handled.show }
+
+        holding =
+            Array.length (Array.keepIf (\place -> place == Holding) next.people)
     in
     { node = next
     , broken =
-        if next.seats < 0 then
-            Just ("the seats went to " ++ String.fromInt next.seats)
+        if holding > seats then
+            Just (String.fromInt holding ++ " people hold tickets for " ++ String.fromInt seats ++ " seat")
 
         else
             Nothing
@@ -157,20 +214,23 @@ machine =
 
 keyOf : Node -> String
 keyOf n =
-    String.fromInt n.seats ++ " " ++ String.join "," (Array.map placeKey n.people)
+    String.fromInt n.show.seatsLeft ++ " " ++ String.join "," (Array.map placeKey n.people)
 
 
 placeKey : Place -> String
 placeKey place =
     when place is
         Browsing ->
-            "b"
+            "browsing"
 
-        Seen ->
-            "s"
+        Shown ->
+            "shown"
 
-        Done ->
-            "d"
+        Holding ->
+            "holding"
+
+        Left ->
+            "left"
 
 
 holds : Explore.Found -> Expect.Expectation
@@ -192,46 +252,62 @@ suites =
         , setUp = Test.noFixture
         , tearDown = Test.noTearDown
         , tests =
-            [ Test.pure "two people never book the last seat twice" <| \_ ->
+            [ Test.pure "no seat is sold twice" <| \_ ->
                 holds (Explore.breadthFirst machine start)
             ]
         }
     ]
 ```
 
-The test module imports `Expect`, `Test exposing (Suite)` and
-`Geng.Explore as Explore`. `geng test` finds it as it finds any module that
-exposes `suites` (see [Arranging a repository](@/docs/repositories.md)).
-It fails:
+The test module, `Test.Booking`, imports `Booking`, `Expect`,
+`Test exposing (Suite)` and `Geng.Explore as Explore`. `geng test` finds it
+as it finds any module that exposes `suites` (see
+[Arranging a repository](@/docs/repositories.md)). It fails:
 
 ```
-=== FAIL: Booking / two people never book the last seat twice ===
-the seats went to -1, after:
-    Ann sees a seat
-    Bo sees a seat
+=== FAIL: Booking / no seat is sold twice ===
+2 people hold tickets for 1 seat, after:
+    Ann is shown a seat
+    Bo is shown a seat
     Ann books it
     Bo books it
 ```
 
-Both people saw the seat before either booked it. This is a
-check-then-act race, and the search found it as four steps. Because the
-search is breadth first, no shorter way to the failure exists.
+Both pages showed the seat before either customer clicked. This is a
+check-then-act race: the check (`seatsLeft`, on the page) and the act
+(`book`, on the server) are separate requests, and another customer's
+request can come between them. The search found it in four steps. Because
+the search is breadth first, no shorter way to the failure exists.
 
-The fix is for the booking to check again, as a server does when it handles
-the booking request:
+The fix is in the program, not the test. `book` checks again when the click
+arrives:
 
 ```geng
-                Book i ->
-                    if n.seats > 0 then
-                        moved i Done (name i ++ " books it") { n | seats = n.seats - 1 }
+book : Show -> { show : Show, answer : Answer }
+book show =
+    if show.seatsLeft > 0 then
+        { show = { show | seatsLeft = show.seatsLeft - 1 }, answer = Booked }
 
-                    else
-                        moved i Done (name i ++ " finds it gone") n
+    else
+        { show = show, answer = SoldOut }
 ```
 
 Now the test passes. `Explore.breadthFirst machine start` answers
 `{ broken = Nothing, states = 8 }`: every order was tried, and eight
-distinct states were reached where someone still had a move to make.
+distinct states were reached where someone still had a move to make. With
+the two that end the run, these are all of them:
+
+{% <booking_states> %}
+Every state of the booking test, each the seats left and where Ann and Bo
+are. The heavy path is the one the search reported. With the first `book`,
+the two red clicks lead to two people holding one seat. After the fix, the
+dashed green edges take their place: the second click is told the seat is
+sold out.
+{% </booking_states> %}
+
+A unit test of `book` finds this only if someone thinks to call it with no
+seats left, which the page was meant to make impossible. The search needs no
+such thought: the bug is in an order of requests, and it tries every order.
 
 ## The machine, field by field
 
@@ -261,8 +337,8 @@ that decides what can happen next, and nothing that does not.
 
 - **Leave the steps out.** The steps differ for every path to a state. With
   them in the key, no two paths would ever meet, and the search would try
-  every path separately. In the example, `keyOf` uses the seats and the
-  places, not `steps`.
+  every path separately. In the example, `keyOf` uses the seats left and
+  the places, not `steps`.
 - **Leave counters and clocks out.** A retry count or a timestamp makes
   every turn round a loop a new state, and a search that should end at a
   few hundred states runs into its `limit`. A retry is better written as
@@ -283,7 +359,9 @@ answer, a lock is released, a window closes. `Explore.eventually` checks
 that.
 
 Here a client sends a request over a network that may lose it. When it is
-lost, the client sends it again:
+lost, the client sends it again. Unlike the booking test, this machine is a
+model rather than a program's own functions: it stands for a client's retry
+loop and the network, kept small to show how `eventually` works.
 
 ```geng
 type Choice
@@ -440,9 +518,59 @@ that never finished when everyone left and a voter came back.
 
 ## When to use TLA+ instead
 
-`Geng.Explore` checks your code as it is, which needs the code to be a
-step function. If the protocol is still being designed, or its steps are
-spread across processes and effects rather than one function, a TLA+
-specification is often quicker to write and to change. You can check the
-design there first, then build it as a Geng step function and test that
-with `Geng.Explore`.
+`Geng.Explore` and a [TLA+](https://lamport.azurewebsites.net/tla/tla.html)
+model checker such as TLC both try every order of a system's steps. The
+difference is what they run: `Geng.Explore` runs your program's own
+functions, and TLC runs a specification, a second description of the system
+written in TLA+.
+
+**Use `Geng.Explore` when:**
+
+- **The logic is a pure step function, or can be made one.** A request
+  handler over a server's state, as `Booking` is above, a protocol's state
+  machine, a component's modes. puritty's saved-window files and the
+  Story-Point Saloon's room are explored this way.
+- **You want the check to follow the code.** It is a test. When the code
+  changes, the next `geng test` checks the new code, and nothing has to be
+  kept in step by hand.
+- **The states fit in memory.** The search keeps every state's key. Tens of
+  thousands of states take seconds, and puritty's largest machine, about
+  84,000, takes under 15 seconds on Node.js.
+
+**Write a TLA+ specification when:**
+
+- **The design is not code yet, or is about to change.** A specification of
+  a few hundred lines is quicker to write and to change than the program,
+  and TLC checks each version in seconds. Settle the design there, then
+  build it.
+- **The steps are spread across processes and effects.** `Geng.Explore`
+  needs one step function that holds every actor's state. A server whose
+  handlers do their work in `Task`s, send messages to each other, or are
+  restarted by a supervisor is not one function. The Story-Point Saloon's
+  server is such a system, and a TLA+ model of its pages, rooms and
+  supervisor (223 lines) found three faults: two pages creating rooms at
+  once could both pass the limit on rooms, a room never ended when the page
+  that opened it closed before joining, and every room that ended stayed
+  in its supervisor. All three are fixed.
+- **Part of the system is not yours.** The network, the operating system's
+  guarantees, a supervisor's restart rules: in a specification each is a
+  few lines saying what it may do. In `Geng.Explore` it has to be code.
+- **You need what a model checker adds.** TLC can treat interchangeable
+  processes as one (symmetry), keep its states on disk and use many cores,
+  and check any property TLA+'s temporal logic can state, where
+  `Geng.Explore` checks rules after each step and `eventually`.
+  [Apalache](https://apalache-mc.org/) checks some specifications
+  symbolically, without listing their states.
+
+**What a specification costs.** Nothing ties it to the code. When the two
+drift apart, the specification still passes while the program fails, and
+nobody is told. puritty keeps its specification of the saved-window files
+honest by running the real step function on a thousand walks and checking
+that each is a behaviour the specification allows.
+
+A path that uses both: a specification while the design is open, then the
+code as a step function, explored with `Geng.Explore`, which goes on
+checking it as it changes. For a whole program whose effects run as `Task`s,
+`geng simulate` (coming soon) runs the real program, rather than a step
+function, in a simulated world: a clock, a file system and child processes
+whose order of events it searches.
