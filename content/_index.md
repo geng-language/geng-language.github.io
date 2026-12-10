@@ -248,41 +248,67 @@ can drift away from. On the BEAM target, `--debug-info` lets
 ## A report for you, and for your LLM
 
 Code an LLM writes compiles, reads well, and can still hide a
-`Maybe.withDefault 0` that has a code smell. The checks report (coming soon) lists
-what the compiler proved, function by function. It also lists every fallback
-in the program, a `Nothing` branch or a default value, and says which ones
-can never run and which ones can. You can see where the program relies on a
-proof and where it relies on a fallback, without reading every line. The same
-report is something the LLM can act on: turn a reachable fallback into a rule
-the compiler checks, build again, and watch the count go down.
+`Maybe.withDefault 0` that quietly turns a missing value into a wrong
+answer. `geng checks` finds every such fallback, a default value or a
+`Nothing` branch, and says whether it can ever run, and when. Here are two
+functions that end the same way:
 
-From the report for [puritty](https://github.com/gilramir/puritty), a
-terminal emulator written in Geng:
+```geng
+{-| The first score, or 0 when there are none. -}
+firstScore : Array Int -> Int
+firstScore scores =
+    Array.first scores
+        |> Maybe.withDefault 0
 
-<div class="checks" role="figure" aria-label="An excerpt of the checks report for puritty">
-<div class="checks-head"><span class="checks-prompt">$ geng checks</span><span class="checks-scope">puritty · vt, the terminal core</span></div>
+
+{-| The middle of a list that is never empty. -}
+middle : (scores : Array Int where Array.length scores > 0) -> Int
+middle scores =
+    Array.get (Array.length scores // 2) scores
+        |> Maybe.withDefault 0
+
+
+total : Int
+total =
+    firstScore [ 3, 1 ] + middle [ 4, 5, 6 ]
+```
+
+<div class="checks" role="figure" aria-label="What geng checks reports for this program">
+<div class="checks-head"><span class="checks-prompt">$ geng checks Main</span><span class="checks-scope">scores</span></div>
 <div class="checks-totals">
-<span class="checks-total held"><b>107</b> checks hold</span>
-<span class="checks-total never"><b>14</b> fallbacks never run</span>
-<span class="checks-total reach"><b>180</b> can run</span>
-<span class="checks-total open"><b>14</b> open</span>
+<span class="checks-total held"><b>1</b> checks hold</span>
+<span class="checks-total never"><b>1</b> fallbacks never run</span>
+<span class="checks-total reach"><b>1</b> can run</span>
+<span class="checks-total open"><b>0</b> open</span>
 </div>
-<div class="checks-module">Vt.Charset</div>
-<div class="checks-row"><span class="chip held">checks hold</span><code class="checks-def">go</code><span class="checks-line"></span><span class="checks-what">1 read in range · 21 contract checks · 10 sums cannot wrap · 1 fallback never runs</span></div>
-<div class="checks-module">Vt.View</div>
-<div class="checks-row"><span class="chip never">never runs</span><code class="checks-def">cellAt</code><span class="checks-line">:1092</span><span class="checks-what">the default of <code>withDefault</code> is never used</span></div>
-<div class="checks-row"><span class="chip open">open</span><code class="checks-def">cellAt</code><span class="checks-line">:1089</span><span class="checks-what"><code>row + x</code> can wrap, when <code>row = -2147483648</code>, <code>x = -1</code></span></div>
-<div class="checks-module">Vt.Cursor</div>
-<div class="checks-row"><span class="chip reach">can run</span><code class="checks-def">param</code><span class="checks-line">:86</span><span class="checks-what">the <code>Nothing</code> branch runs when <code>Array.length params = 0</code></span></div>
+<div class="checks-module">Main</div>
+<div class="checks-row"><span class="chip reach">can run</span><code class="checks-def">firstScore</code><span class="checks-line">:10</span><span class="checks-what">the default of <code>Maybe.withDefault</code> is used when <code>Array.length scores = 0</code></span></div>
+<div class="checks-row"><span class="chip never">never runs</span><code class="checks-def">middle</code><span class="checks-line">:17</span><span class="checks-what">the default of <code>Maybe.withDefault</code> is never used</span></div>
+<div class="checks-row"><span class="chip held">checks hold</span><code class="checks-def">total</code><span class="checks-line"></span><span class="checks-what">1 refined condition met</span></div>
 </div>
 
-The first is the EUC-KR decoder: its table read is proved in range, because
-the decoder's state carries a rule the compiler checks at every step. The
-last is a fallback that runs by design, when an escape sequence leaves out its
-parameter, and the report shows the values that reach it so you can decide
-that at a glance.
+The two functions look alike, and the report tells them apart.
+`firstScore`'s 0 can be returned, and only for an empty list: is 0 the right
+answer there, or should the caller have known there were no scores?
+`middle`'s 0 never can, because the rule on its argument says the list is
+not empty, and the call in `total` was checked against that rule.
+
+Each row is one of four kinds:
+
+- **checks hold**: every rule the function relies on is proved.
+- **never runs**: a fallback the compiler proved can't be reached.
+- **can run**: a fallback that can be reached, with the values that reach it.
+- **open**: something the compiler couldn't settle, such as a sum that might
+  overflow, with values that break it.
+
+The *can run* rows are your review list: each place the program may fall
+back on a default instead of failing, and the input that makes it. You read
+those rows instead of every line. An LLM can work through the same list:
+turn a reachable fallback into a rule the compiler checks, build again, and
+watch the row move to *never runs*.
 [Case study: puritty's checks, round by round](@/docs/checks-report.md)
-follows how puritty used it over nine rounds.
+follows a terminal emulator, written largely by an LLM, through nine rounds
+of that.
 
 ## Reliable everywhere
 
