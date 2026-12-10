@@ -145,99 +145,6 @@ is what lets every read of a screen row be proved inside the buffer. See
 
 </details>
 
-### Overflow bugs
-
-Binary search is one of the first algorithms anyone learns, and for decades
-the textbook version had a bug. Its middle index is `(low + high) / 2`, and
-on an array of about a billion elements or more, `low + high` overflows. In
-2006 Joshua Bloch, who wrote the binary search in Java's standard library,
-[reported](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/)
-that his own version had it, "lying in wait for nine years or so" until it
-broke someone's program. Geng's compiler finds it, and proves the fixed
-version:
-
-```geng
-searchBetween : (items : Array Int) -> Int -> (low : Int where 0 <= low) -> (high : Int where high < Array.length items) -> Maybe Int
-searchBetween items target low high =
-    if low > high then
-        Nothing
-
-    else
-        let
-            -- this was fixed so it cannot overflow
-            mid =
-                low + (high - low) // 2
-
-        ...
-```
-
-<details class="more">
-<summary>The bug, the compiler's error, and the proof</summary>
-
-Geng's `Int` is 32-bit, as Java's is, so the same line overflows here too.
-The difference is that the compiler finds it. Write the textbook version and
-the program doesn't build:
-
-```
--- ARITHMETIC MAY WRAP ------------------------------------------- src/Main.geng
-
-I cannot show that `low + high` stays inside `Int` here:
-
-19|                 (low + high) // 2
-                    ^^^^^^^^^^^^
-
-What I know here:
-
-    0 <= low                     from the refinement on `low`
-    high < Array.length items    from the refinement on `high`
-    low <= Array.length items    inferred for the loop `searchBetween`
-    low <= high                  from the test on line 13
-
-With `Array.length items = 2147483647`, `high = 2147483646` and `low = 2`, `low +
-high` is 2147483648, past the largest `Int`, 2147483647.
-
-`low + (high - low) // 2` is the same value and cannot wrap.
-```
-
-It names values that break it, and the fix. With that fix, the compiler
-proves the whole search: no sum overflows, every recursive call keeps `low`
-and `high` in their ranges, and `Array.getProven` reads inside the array, so
-the read needs no `Maybe` and no bounds check at run time. Nobody wrote the
-loop's invariant (`low <= Array.length items`); the compiler worked it out.
-
-```geng
-search : Array Int -> Int -> Maybe Int
-search items target =
-    searchBetween items target 0 (Array.length items - 1)
-
-
-searchBetween : (items : Array Int) -> Int -> (low : Int where 0 <= low) -> (high : Int where high < Array.length items) -> Maybe Int
-searchBetween items target low high =
-    if low > high then
-        Nothing
-
-    else
-        let
-            -- this was fixed so it cannot overflow
-            mid =
-                low + (high - low) // 2
-
-            -- proved inside the array: no Maybe, no check at run time
-            value =
-                Array.getProven mid items
-        in
-        if value == target then
-            Just mid
-
-        else if value < target then
-            searchBetween items target (mid + 1) high
-
-        else
-            searchBetween items target low (mid - 1)
-```
-
-</details>
-
 Geng is not a proof assistant like [Lean](https://lean-lang.org/) or
 [Rocq](https://rocq-prover.org/). You don't write proofs, and
 the compiler doesn't claim your program does what you meant. Its rules are
@@ -247,6 +154,37 @@ refinement types, the approach of
 value, and a solver checks it with no proof written by hand. Geng's solver
 reasons about whole numbers (lengths, indexes, counts and ranges), and when it
 can't show a rule holds, the program doesn't build.
+
+## Every order, not just the ones you thought of
+
+Some bugs show up only when things happen in an unlucky order: two people
+book the last seat at once, a process dies between two writes, a retry gives
+up just as the answer arrives. A unit test checks the orders you thought of.
+Geng's tools try all of them, on your real code rather than on a separate
+model of it.
+
+[`Geng.Explore`](@/docs/explore.md) runs a state machine through every order
+of its steps inside `geng test`, and a broken rule fails the test with the
+shortest list of steps that reaches it. It works like a model checker such as
+TLA+'s TLC, but the steps are your own Geng functions. In
+[puritty](https://github.com/gilramir/puritty) it found a race no other test
+had reached: once a file operation could fail, a starting window could claim
+one that was still being forgotten.
+
+`geng simulate` (coming soon) does the same for whole programs whose effects
+run as `Task`s. A simulation build runs the clock, timers, file system, child
+processes and streams on a simulated world. It tries every order of events
+within a growing bound, then random seeds. A failure prints what happened,
+step by step, and a string that replays that exact run. Geng's own compiler
+runs under it, and the search checks two builds racing to fetch the same
+package into its cache.
+
+For a design that spans several programs, a TLA+ model is still the right
+tool. Our model of the
+[Story-Point Saloon](https://github.com/gilramir/story-point-saloon)'s server
+found three faults. Explore and simulate check the code itself, which a model
+can drift away from. On the BEAM target, `--debug-info` lets
+[Concuerror](https://concuerror.com/) explore the compiled program.
 
 ## A report for you, and for your LLM
 
