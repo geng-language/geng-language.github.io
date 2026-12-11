@@ -65,6 +65,10 @@ runtime = "node"
 `geng make Main` produces a JavaScript file; `geng run Main` builds it and
 runs it with `node`.
 
+A JavaScript program needs Node.js 20 or later, and in the browser Chrome
+111, Firefox 119 or Safari 16.4 or later. On an older one it stops before any
+of it runs, with an error that says so.
+
 ### The BEAM
 
 ```toml
