@@ -12,7 +12,8 @@ weight = 60
 ## Reading a message
 
 - Anatomy of a message: title, location, the offending code, explanation, hint.
-- Errors vs warnings (if Geng has warnings).
+- Geng has errors and no warnings: why, and where `geng checks` and the
+  opt-in reports stand in for them.
 - Machine-readable output for editors and CI.
 
 ## Catalog
@@ -29,7 +30,7 @@ weight = 60
   - Targets and runtimes (`EXTERNS DO NOT SERVE THE TARGET`, `INCOMPATIBLE RUNTIME`, `NO BACKEND FOR THE TARGET`).
   - Refinements: writing one (`BAD REFINEMENT`, `MISPLACED REFINEMENT`,
     `NONLINEAR REFINEMENT`, `UNKNOWN NAME IN REFINEMENT`,
-    `NO SUCH FIELD IN A REFINEMENT`, `UNUSED NAME`) and
+    `NO SUCH FIELD IN A REFINEMENT`, `NOT A MEASURE`, `UNUSED NAME`) and
     proving one (`CANNOT SHOW A REFINEMENT`, `CANNOT DECIDE A REFINEMENT`,
     `ARITHMETIC MAY WRAP`). The proving errors list each fact the compiler
     had and values that break the condition; see
@@ -39,8 +40,8 @@ weight = 60
     instead; see
     [When it is refused](@/docs/builders.md#when-it-is-refused).
   - Capabilities (`CAPABILITY IN A DEPENDENCY`).
-  - Refused Gren constructs (`port module`, `effect module`).
-  - Packages (dependency conflicts, invalid project file, `CORE IS NOT A DEPENDENCY`).
+  - Refused Gren constructs (`port module`, `effect module`, `exposing (..)` as `EXPOSING EVERYTHING`).
+  - Packages (dependency conflicts, invalid project file, `DEBUG IN A PACKAGE`, `DEBUG IN A DEPENDENCY`).
 
 ## Coming from other languages
 

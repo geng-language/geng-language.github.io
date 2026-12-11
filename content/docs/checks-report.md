@@ -106,9 +106,10 @@ from.
 
 An `Int` holds values from −2,147,483,648 to 2,147,483,647. Adding past
 the top wraps around to a large negative number, in Geng as in C or Java.
-A wrapped index or size is a bug that is hard to see. The report asks of
-every sum and product whether it can wrap, and when it can, names values
-that make it.
+A wrapped index or size is a bug that is hard to see. The report asks
+whether a sum or product can wrap wherever it feeds a check, or where its
+wrapping cost a loop a fact the compiler would otherwise have known, and
+when it can, names values that make it.
 
 ### A rule on a type
 
@@ -214,7 +215,7 @@ Vt.Resize.lineStart 498:25 the difference count - k stays within Int: refuted, w
 
 `count - k` with `k = -1` is `count + 1`, which wraps when `count` is the
 largest `Int`. A normal build does not ask about sums like that one; the
-report asks about all of them. It refuted 13, and every one was real.
+prototype asked about all of them. It refuted 13, and every one was real.
 
 Two things about the report's design came out of reading it. A "percent
 proven" figure would oversell: one module's 14% "proven" was all sums.
@@ -667,7 +668,7 @@ were read. Nine reasons covered the program:
 981 were marked. The other 133 were not meant, and marking them would
 have been a false claim:
 
-- **122 can never run**, for reasons the compiler cannot see. A dozen are
+- **122 can never run**, for reasons the compiler could not see then. A dozen are
   the first or last piece of a `String.split`, which is never empty.
   Others are an index found in one array and read from a parallel one, or
   a field matched just after a test that it is set.
@@ -727,8 +728,8 @@ unreadable confirmation already did. After the fixes, the report reads:
 Each round asked something of the language, and the language changed:
 
 - **The report itself** (rounds 1, 6): "checks hold" in place of a
-  percentage, every sum asked about, and `geng checks` as a command with
-  a baseline.
+  percentage, sums that can wrap shown with their values, and `geng
+  checks` as a command with a baseline.
 - **`core` contracts** (rounds 4, 6, 8): `Maybe.map`,
   `Array.Builder.get`, `keepIf`, the sorts, `setMany`, `takeFirst`,
   `remove`, and the new `Array.findIndex`.
@@ -738,10 +739,11 @@ Each round asked something of the language, and the language changed:
   wherever the type goes.
 - **`meant`, and doc comments on variants** (round 9).
 
-Some questions are still open. `String.split` makes no promise yet, and
-a dozen of the fallbacks still on the list wait on it. A function passed
-to a fold is not followed into. A local function's result is opaque to
-the checker.
+Three questions were still open at round 9, and the checker has answered
+each since. `String.split` with a separator that is not empty promises at
+least one piece. A function passed to one of `core`'s folds is walked as a
+loop's body. A `let`'s function with no signature is walked at each call
+with that call's arguments.
 
 ## What did not work
 

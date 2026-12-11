@@ -14,11 +14,12 @@ bits everywhere, and the same conformance suite checks every backend.
 |---|---|---|
 | JavaScript: browser and Node.js | built | web front ends, command-line tools, anything that runs where JavaScript runs |
 | BEAM (the Erlang virtual machine) | built | long-running servers, many concurrent connections, supervision, uptime |
-| Native: executables and shared libraries | built, Linux on x86-64 | speed; embedding Geng logic in C, Python or Go programs |
+| Native: executables and shared libraries | built: Linux on x86-64, and Windows executables built on Linux | speed; embedding Geng logic in C, Python or Go programs |
 | WebAssembly (WasmGC) | planned | the browser, with the browser's own garbage collector |
 | JVM | planned | interoperability with Java code |
 
-Native code runs on Linux today. Windows comes next, then macOS.
+The compiler runs on Linux on x86-64. It builds native programs for Linux,
+and for Windows 10 and 11 with a cross compiler. macOS is planned.
 
 ## Target and runtime
 
@@ -57,7 +58,7 @@ package with `runtime = "any"` works everywhere.
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "node"
 ```
 
@@ -68,7 +69,7 @@ runs it with `node`.
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "beam"
 target = "beam"
 ```
@@ -86,7 +87,7 @@ names, timers and supervision trees.
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "os"
 target = "native"
 ```
@@ -103,8 +104,17 @@ be read as raw bytes, for systems whose text is not UTF-8.
 build maps the C back to Geng source lines, so gdb, perf and gcov report
 Geng files and lines.
 
-Today, native means Linux on x86-64, and an executable runs on the kind of
-machine that built it. The toolchain cannot build for another machine yet.
+A native build runs on Linux on x86-64. Without `--platform`, the
+executable is for the machine that built it. This builds a Windows
+executable instead:
+
+```sh
+geng make Main --platform=windows --output=app.exe
+```
+
+It runs `x86_64-w64-mingw32-clang`, or the compiler `GENG_CC` names. The
+program is linked statically and needs nothing beside it on Windows 10 or
+11. `geng help native` says more.
 
 ### A native library
 

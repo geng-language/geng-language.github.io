@@ -65,15 +65,23 @@ A condition is deliberately small. It can contain:
 - `Maybe.isJust` and `Result.isOk`, which say which constructor a value is;
 - a [measure of your own](#measures-of-your-own), a function declared
   `@measure`: `isEmpty s`;
-- `+`, `-`, and `*` of two values at most: `2 * n` or `rows * cols`, but
-  not `a * b * c`;
+- `+`, `-`, unary `-`, and `*` of two values at most: `2 * n` or
+  `rows * cols`, but not `a * b * c`;
+- `^` with a literal base, `a < 2 ^ 128` or `r < 2 ^ k`;
+- `//`, `modBy`, `divFloor` and `remainderBy`, divisor first:
+  `tail == modBy 8 (head + size)`;
+- `Bitwise`'s functions, `wire == Bitwise.and 7 key`, and `BigInt`'s
+  exact ones, `BigInt.fitsUnsigned 64 x`;
+- `Array.member`, `Set.member` and `Dict.member`, which say a value was
+  read out of a container: `(x : a where Array.member x items)`;
 - `<`, `<=`, `>`, `>=`, `==` and `/=` between numbers, and `==` and `/=`
   between two conditions: `Maybe.isJust r == (Array.length a > 0)`;
 - `&&`, `||`, `not`, `True`, `False` and parentheses.
 
-Nothing else: no calls to your own functions that are not measures, no records built in a
-condition, and no floats. A condition outside this list is a
-`BAD REFINEMENT` error. The arithmetic in a
+Nothing else. A call of a function of your own that is not a measure is a
+`NOT A MEASURE` error, a record built in a condition or a float is
+`BAD REFINEMENT`, and a product of three values is `NONLINEAR REFINEMENT`.
+The arithmetic in a
 condition is exact, because it is never run: `at + 4 <= Bytes.length b` means
 the same as `at <= Bytes.length b - 4`.
 
@@ -145,12 +153,12 @@ this one is a plain `Int`. `setVolume 50` compiles with no `Maybe`, and
 `setVolume 150` does not compile at all.
 
 A refined alias goes where a signature names a value: an argument, a
-result or a `let`'s signature, and the elements of an `Array` or the payload
-of a `Maybe` there, so `Array Nat` and `Maybe Percent` are both fine. It
-also goes as a field's type in a record alias, `{ count : Nat }`. Inside
-another type alias, as an array's elements or a `Maybe`'s payload (`{ items
-: Array Nat }`), it is an error: write the element out there, `items : Array
-(n : Int where 0 <= n)`. An alias's condition reads only its own value, so
+result or a `let`'s signature, and the elements of an `Array` or a `Set`,
+the payload of a `Maybe`, the `Ok` of a `Result` or the keys and values of
+a `Dict` there, so `Array Nat` and `Maybe Percent` are both fine. It also
+goes in a record alias's field, as the field's type, `{ count : Nat }`, or
+as its elements or payload, `{ items : Array Nat, last : Maybe Nat }`. It
+does not go on an expression's annotation. An alias's condition reads only its own value, so
 `Nat` cannot say "an index into this array": write that one out, as
 `getProven` does.
 
@@ -275,10 +283,14 @@ screen row is proved in range, through the terminal's state and the
 alternate screen kept in a `Maybe`. The [home page](@/_index.md) shows a
 cut-down version.
 
-Two rules on one record shape are refused, since the compiler could not
-tell which one a record keeps. So is a function generic in its record
-(`{ r | at : Int } -> { r | at : Int }`) that writes a field a rule reads:
-nothing there says which record it is updating.
+A record alias with a rule is a type of its own. A record becomes a `Keys`
+only where it is built as one, so a record of the same shape written out,
+`{ stack : Array Int, at : Int }`, is not a `Keys`, and giving one where a
+`Keys` is wanted is a `REFINED TYPE NEEDED` error that says how to build
+one. Two rules on one record shape are two types. A function generic in
+its record (`{ r | at : Int } -> { r | at : Int }`) may be given a `Keys`,
+and what it answers is asked to keep the rule where the call's type is a
+`Keys`.
 
 ## Measures of your own
 
@@ -550,8 +562,7 @@ Testing `i > 0` before the read makes it compile.
 
 Adding refinements to code that already exists usually brings many errors
 at once, and three settings help with them. Each is an environment
-variable on `geng make` (they become options when the command-line tool is
-reviewed before release):
+variable on `geng make`:
 
 - **`GENG_REFINE_SUMMARY=FILE`** groups the errors by what was asked (a
   function's argument, a type's rule, a sum that may wrap), the largest
@@ -592,18 +603,20 @@ in 0.30 to 0.33 seconds, against 0.26 to 0.29 for one calling `Array.map`.
 
 ## What they will not do
 
-- **Conditions are limited.** Comparisons, arithmetic and sizes are all a
-  condition can talk about. It cannot decide whether a string is a valid email
-  address, or whether a key is in a `Dict`. Opaque types stay the right tool
-  for rules like that.
+- **Conditions are limited.** Comparisons, integer arithmetic, bits, sizes,
+  which constructor a value is, and which container a value was read out of
+  are all a condition can talk about. It cannot decide whether a string is
+  a valid email address. Opaque types stay the right tool for rules like
+  that.
 - **Run-time checks do not go away.** Data from a file, the network or the user
   is not known in advance. You check it once, with an `if` or a `when`, and
   from then on the compiler carries the result. That is the same "parse, don't
   validate" approach as today, with less wrapping.
-- **A `Maybe` hides what was checked of a plain value.** A record with a
-  rule keeps it inside a `Maybe`, as [above](#rules-a-type-keeps-everywhere),
-  but an `Int` does not. The value inside a `Maybe Int` cannot be
-  refined, so a helper that returns `Maybe Int` loses what it tested.
+- **A `Maybe` says what was checked only when its payload is refined.** A
+  record with a rule keeps it inside a `Maybe`, as
+  [above](#rules-a-type-keeps-everywhere), but a plain `Maybe Int` says
+  nothing of its `Int`. A helper keeps what it tested for its caller by
+  refining the payload, `Maybe (i : Int where 0 <= i && i < 10)`.
 - **The compiler may give up.** When a call needs more cases than the checker
   tries, it says so rather than guessing. A test just before the call, or a
   small function with the condition as a refinement, makes it decidable.

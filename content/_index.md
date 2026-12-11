@@ -128,7 +128,7 @@ whose maximum is 1, healed to 50:
 ```
 -- CANNOT SHOW A REFINEMENT -------------------------------------- src/Main.geng
 
-Every `Player` keeps this, so a record of its shape built or updated here must:
+Every `Player` keeps this, so one made here must:
 
     0 <= player.health && player.health <= player.maxHealth
         && 1 <= player.maxHealth && player.maxHealth <= 999
@@ -161,7 +161,7 @@ the other:
 ```
 -- CANNOT SHOW A REFINEMENT -------------------------------------- src/Main.geng
 
-Every `Player` keeps this, so a record of its shape built or updated here must:
+Every `Player` keeps this, so one made here must:
 
     0 <= player.health && player.health <= player.maxHealth
         && 1 <= player.maxHealth && player.maxHealth <= 999
@@ -317,7 +317,7 @@ One program, the same behavior on every target.
 <div class="platforms">
 <table>
 <tr>
-<!-- Geng ships with Linux and Windows toolchains. When macOS lands, add it:
+<!-- Geng builds native programs for Linux and Windows. When macOS lands, add it:
 <td><span class="logo-tile os-cluster"><img src="/icons/linux.svg" alt="Linux"><img src="/icons/apple.svg" alt="macOS"><img src="/icons/windows.svg" alt="Windows"></span></td>
 -->
 <td><span class="logo-tile os-cluster os-pair"><img class="tux" src="/icons/linux-tight.svg" alt="Linux"><img src="/icons/windows.svg" alt="Windows"></span></td>

@@ -196,18 +196,74 @@ Read it as a recipe: read the file; turn its text into the report; write the
 report; and if anything failed, write a message to standard error instead.
 
 A note on `readTextFile`. How a program reads a file depends on where it
-runs: Node.js and native programs reach the file system through different
-packages, and Geng's standard library has not been settled yet (see
-[Status and roadmap](@/docs/status.md#standard-library)). So this example
-assumes one function,
+runs: Node.js, BEAM and native programs reach the file system through their
+own platform packages (`node`, `beam` and `os`), so this example uses one
+function of its own,
 
 ```geng
 readTextFile : String -> Task String String
 ```
 
-which succeeds with the file's text or fails with a message. In a real
-program it is a few lines over the file API of the platform you build for.
-Everything else on this page is the same on every platform.
+which succeeds with the file's text or fails with a message. For Node.js it
+is a few lines over the `node` package's `FileSystem`:
+
+```geng
+readTextFile : String -> Task String String
+readTextFile name =
+    FileSystem.initialize
+        |> Task.andThen (\permission -> FileSystem.readFile permission (FileSystem.Path.fromPosixString name))
+        |> Task.map Bytes.toStringLossy
+        |> Task.mapError FileSystem.errorToString
+```
+
+`FileSystem.initialize` gives the program its permission to use the file
+system, which only an application can ask for. `readFile` succeeds with the
+file's bytes, `Bytes.toStringLossy` turns them into text, and
+`Task.mapError` turns the file system's error into a message. On another
+platform only this function changes (see
+[Platforms](@/docs/platforms.md)); everything else on this page is the same
+everywhere.
+
+### Putting it in a file
+
+The whole program is one module, `src/Main.geng`, beginning with its header
+and its imports:
+
+```geng
+module Main exposing (main)
+
+import Bytes
+import Console
+import Dict exposing (Dict)
+import FileSystem
+import FileSystem.Path
+import Task exposing (Task)
+```
+
+and then every definition from Parts 1 to 4, in any order. Next to `src/`
+is the manifest, `geng.toml`, which says the program runs on Node.js:
+
+```toml
+[application]
+geng = "0.6.0 <= v"
+runtime = "node"
+
+[dependencies]
+```
+
+`node` is a standard package, so it comes with `geng` and is not listed
+under `[dependencies]`. With `expenses.csv` in the same directory, build and
+run it:
+
+```sh
+geng run Main
+```
+
+and it prints the report from the
+[start of the series](@/docs/functional-programming/_index.md#the-running-example).
+With no `expenses.csv`, it prints
+`Could not read expenses.csv: ENOENT: no such file or directory, open 'expenses.csv'`
+to standard error instead.
 
 ### The same program in Python
 

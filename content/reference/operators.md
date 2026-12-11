@@ -98,7 +98,7 @@ lengthOfTrimmed =
 | `//` | `Integral a => a -> a -> a` | `Integral.idiv` |
 
 `Num` covers every numeric type: `Int`, `Int64`, `UInt32`, `UInt64`,
-`Float`, `Float32` and the 8- and 16-bit integers. `/` works on the
+`Float`, `Float32`, the 8- and 16-bit integers and `BigInt`. `/` works on the
 floating-point types and `//` on the integer types. Both operands must be the same type; convert explicitly with functions
 such as `toFloat`.
 
@@ -111,7 +111,8 @@ such as `toFloat`.
 
 Arithmetic never crashes:
 
-- Integer overflow wraps. `Int` is exactly 32 bits on every platform.
+- Integer overflow wraps. `Int` is exactly 32 bits on every platform. A
+  `BigInt` has no width, so it never overflows.
 - `x // 0` is `0`.
 - Floats follow IEEE 754 on every platform, including infinity and NaN.
 

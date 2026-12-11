@@ -32,6 +32,7 @@ introduction.
 | A variant's whole argument | `type Decoder = Decoder Lead`, where `Lead` is a refined alias or a record with refined fields |
 | An array's or a builder's elements | `Array (x : Int where 0 <= x && x < 256)`, `Builder (c : Int where c < 16)`, `Array Nat` |
 | A `Maybe`'s payload | `Maybe (x : Int where 0 <= x && x < 10)`, `Maybe Nat` |
+| A `Result`'s `Ok` | `Result String (d : Int where 0 <= d && d < 10)` |
 | A `Set`'s elements | `Set (d : Int where 0 <= d && d < 16)` |
 | A `Dict`'s keys and values | `Dict (k : Int where 0 <= k && k < 16) (v : Int where v > 0)`, `Dict String Nat` |
 | The elements of a record alias's field | `cells : Array (c : Int where 0 <= c && c < 256)` |
@@ -54,18 +55,27 @@ What each place means:
   wherever such a record is built or updated, and knows it wherever one
   is read. The rule may be written on the whole record or on its fields;
   a field's condition reads the record's other fields bare, and only them.
-  Two refined aliases of one record shape are an error, and so is a function
-  generic in its record (`{ r | index : Int } -> ...`) that writes a field a
-  rule reads.
+  A refined record alias is a type of its own: a record becomes one only
+  where it is built as one, and a record of the same shape written out,
+  `{ items : Array Item, index : Int }`, is not a `Move`. Giving one where a
+  `Move` is wanted is a `REFINED TYPE NEEDED` error. Two refined aliases of
+  one record shape are two types. A function generic in its record
+  (`{ r | index : Int } -> ...`) may be given one, and what it answers is
+  asked to keep the rule where the call's type is the alias.
 - **A variant's argument** that is a refined alias, or a record with
   refined fields, is the constructor's contract: the constructor asks it of
   its argument wherever it is applied, and a `when` knows it of what it
   binds.
 - **An element** of an `Array` or an `Array.Builder`, or the payload of a
-  `Maybe`, holds of each element: known wherever one is read, and asked
-  wherever an array is given. `core`'s array functions say what they do
-  with elements, so `Array.set`, `pushLast`, a literal and what `map`'s or
-  `initialize`'s callback makes are each checked. A lambda given to
+  `Maybe` or a `Result`'s `Ok`, holds of each element: known wherever one
+  is read, and asked wherever an array is given. `core`'s array functions
+  say what they do with elements, so `Array.set`, `pushLast`, a literal and
+  what the callback of `map`, `initialize`, `update`, `mapAndKeepJust` or
+  `mapAndFlatten` makes are each checked. What `reverse`, `keepIf`, `slice`
+  and the other functions that keep some of an array's elements return
+  holds only the original's elements. An element that is itself a
+  container may be refined by its own measure,
+  `Array (q : Array Int where Array.length q == 64)`. A lambda given to
   `map`, `indexedMap`, `keepIf`, `any`, `all`, `findFirst`, `update`,
   `sortBy`, `sortWith` or `Maybe.map` knows each element it is handed:
   `Array.map (\n -> needs n) sizes` is proved when `sizes`' elements are
@@ -131,7 +141,7 @@ call is checked knowing the element it is handed.
 | Powers | `b ^ k` with a literal base of at least 2 and an `Int` exponent a value names: `r < 2 ^ k` |
 | Division | `//`, and `modBy`, `divFloor` and `remainderBy` of two numbers, divisor first: `tail == modBy 8 (head + size)` |
 | Bits | `Bitwise`'s methods, qualified as code writes them, by a constant or between two values: `wire == Bitwise.and 7 key`; and `Bitwise.popCount` |
-| `BigInt`'s functions | its exact ones, qualified: `add`, `mul`, `subBy`, `negate`, `fromInt`, `fromInt64`; the tests `isZero`, `isNegative`, `isEven`, `isOdd`, `fitsSigned`, `fitsUnsigned`; and the bits `and`, `or`, `xor`, `complement`, `shiftLeftBy`, `shiftRightBy`, `maskTo`, `toSigned`: `BigInt.fitsUnsigned 64 x`, `r == BigInt.fromInt n` |
+| `BigInt`'s functions | its exact ones, qualified: `add`, `mul`, `subBy`, `negate`, `abs`, `min`, `max`, `fromInt`, `fromInt64`; the tests `isZero`, `isNegative`, `isEven`, `isOdd`, `fitsSigned`, `fitsUnsigned`; and the bits `and`, `or`, `xor`, `complement`, `shiftLeftBy`, `shiftRightBy`, `maskTo`, `toSigned`: `BigInt.fitsUnsigned 64 x`, `r == BigInt.fromInt n` |
 | Where a value came from | `Array.member`, `Set.member` and `Dict.member` of two names or fields, a value and its container: `(x : a where Array.member x items)` ([below](#a-callback-handed-a-container-s-elements)) |
 | Comparisons | `<`, `<=`, `>`, `>=`, `==` and `/=` between two numbers; `==` and `/=` between two conditions |
 | Logic | `&&`, `\|\|`, `not`, `True`, `False` and parentheses |
@@ -143,8 +153,8 @@ Nothing else:
 - a product of three values, `a * b * c`, is `NONLINEAR REFINEMENT`;
 - `^` with a base that is not a literal, a negative exponent or one past
   4,096 is `EXPONENT IN A REFINEMENT`;
-- `BigInt.abs`, `min` and `max`, which choose between two values, are `NOT A
-  MEASURE`: write the comparisons, `-10 < x && x < 10` for `abs x < 10`.
+- `BigInt`'s divisions, which give a `Maybe`, and its counts, `bitLength`
+  and `popCount`, are `NOT A MEASURE`.
 
 **Types.** A condition is typed as code is. A bare literal takes the type of
 what it is compared with (`b == 255` at `UInt8`), a literal outside that
@@ -232,7 +242,9 @@ It reads the program's arithmetic as `Basics` computes it:
   other divisor only what holds for each sign of it;
 - `Bitwise` by a constant exactly, at every integer type, and between two
   values bit by bit; `popCount` from 0 to its type's width;
-- `BigInt`'s own arithmetic, tests and bits by a constant exactly, and its
+- `BigInt`'s own arithmetic, tests and bits by a constant exactly, `abs`,
+  `min` and `max` as each choice under the condition it is made
+  (`BigInt.abs x < 10` is `-10 < x && x < 10`), and its
   shifts, masks and fits by a width a value names through `2 ^ k`;
 - a product of two values with what holds of every product: two values at
   least 0 make one at least 0, and a row's cells end before the next row's

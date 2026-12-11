@@ -20,13 +20,13 @@ If you know Elm but not Gren, read [From Elm](#from-elm) first.
 | Tuples | yes | no | no |
 | Pattern matching | `case ... of` | `when ... is` | `when ... is` |
 | `Int` | JS number | JS number | exactly 32 bits, wrapping |
-| Other number types | none | none | `Int64`, `UInt32`, `UInt64`, `Float32`, and 8/16-bit types |
+| Other number types | none | none | `Int64`, `UInt32`, `UInt64`, `Float32`, 8/16-bit types, `BigInt` and `BigDecimal` |
 | `number`, `comparable` | built-in supertypes | built-in supertypes | classes: `Num`, `Ord`, and others |
 | `Dict` keys | `comparable` only | `comparable` only | any `Ord` type, including your own |
 | `==` on functions | runtime crash | runtime crash | compile error |
 | Debug printing | `Debug.toString` | `Debug.toString` | `inspect`, allowed everywhere |
-| `main` | `Browser.*` program | `Node.defineProgram` etc. | `main : Task Never {}` |
-| `Cmd`, `Sub`, ports | yes | yes | removed |
+| `main` | `Browser.*` program | `Node.defineProgram` etc. | `main : Task Never {}`, which may be `Browser.sandbox` or `Browser.element` |
+| `Cmd`, `Sub`, ports | yes | yes | no `Sub` or ports; a browser program's `update` asks for work with a `Command` |
 | Host interop | ports | ports, kernel code | typed `@extern` declarations |
 | Manifest | `elm.json` | `gren.json` | `geng.toml` |
 | Packages from | registry | registry | git, identified by URL |
@@ -42,13 +42,18 @@ Everything else is Gren's syntax. The additions:
 - **`class` and `instance`** declarations. For now only first-party packages
   may write them.
 - **Constraints**: `Eq a =>`, `Num a =>` and so on, in type signatures.
-- **Attributes**: `@derive`, `@extern`, `@externPure`, `@capability` and
-  `@affine`.
+- **Attributes**: `@derive`, `@extern`, `@externPure`, `@capability`,
+  `@affine` and `@measure`.
 - **Refinements** and **`taken`** in signatures: `(i : Int where 0 <= i)`
   and `(taken b : Builder a)`. See
   [Geng's type system](@/docs/type-system.md).
 - **Expression annotations**: `(e : T)` gives an expression a type in place.
   This is how a literal gets a type other than its default: `(42 : Int64)`.
+
+One piece of Gren's syntax is refused: `exposing (..)`, on a module header
+and on an import alike. An `exposing` list names each thing it exposes or
+brings in, and the compiler's error gives the list to write. `Type(..)`
+still exposes a type's constructors.
 
 See [Keywords](@/reference/keywords.md).
 
@@ -60,6 +65,8 @@ overflow wraps.
 
 For other sizes there are `Int64`, `UInt32`, `UInt64` and `Float32`, each with
 its own module, plus `Int8`, `UInt8`, `Int16` and `UInt16` for binary formats.
+`BigInt` is an integer of any size, and `BigDecimal` an exact decimal number
+that rounds only when you ask it to; both are in `core`.
 
 Literals have a default type: `42` is an `Int` and `1.5` is a `Float`. For
 another type, annotate it, or let the type signature decide:
@@ -147,7 +154,8 @@ inspect (1250000 : Int64)
 ```
 
 `Debug.log` still exists, has the type `Inspect a => String -> a -> a`, and
-is for development builds only.
+is for development only: an optimized build refuses it, and so does a
+package, as with all of `Debug`.
 
 ## Strings and `Char`
 
@@ -172,8 +180,8 @@ The pure space is the same as in Elm and Gren; the doors are different. Ports, `
 - **`main : Task Never {}`** is the only kind of `main`, on every platform.
   There is no `Node.defineProgram`, no `Init`, no `update` loop that the
   runtime drives. The program runs `main` and ends when it finishes.
-- **`Cmd`, `Sub`, ports and effect managers are gone.** Everything effectful
-  is a `Task`.
+- **`Sub`, ports and effect managers are gone, and so is `core`'s `Cmd`.**
+  Everything effectful is a `Task`.
 - **`Source`** replaces subscriptions. A `Source msg` is a mailbox: something
   outside the program puts messages in, and a `Task` loop takes them out with
   `Source.next`. Timers and listeners take the `Source` to deliver into:
@@ -191,8 +199,50 @@ The pure space is the same as in Elm and Gren; the doors are different. Ports, `
   the first finishes and cancels the rest; `Task.parallel` runs tasks on
   multiple cores where the platform has them.
 
-The Elm Architecture is not built into the language. It is planned as an
-ordinary library built on `Source`, for the browser package.
+The Elm Architecture is not built into the language. It is an ordinary
+library in the `browser` package, built on `Source`. `Browser.sandbox` takes
+a model, `update` and `view`, and is the task `main` runs:
+
+```geng
+module Main exposing (main)
+
+import Browser
+import Html exposing (Html)
+import Html.Events
+import Task exposing (Task)
+
+
+type Msg
+    = Increment
+
+
+main : Task Never {}
+main =
+    Browser.sandbox
+        { node = "app"
+        , init = 0
+        , update = update
+        , view = view
+        }
+
+
+update : Msg -> Int -> Int
+update msg count =
+    when msg is
+        Increment ->
+            count + 1
+
+
+view : Int -> Html Msg
+view count =
+    Html.button [ Html.Events.onClick Increment ] [ Html.text (String.fromInt count) ]
+```
+
+`Browser.element` is the same with work to do: its `update` returns the next
+model and a `Command` (from the `Command` module), which runs tasks and
+starts or stops listeners. There is no `Sub`: a listener, such as one from
+`Browser.Events`, is a task that registers on the program's `Source`, and the
+program keeps it in its model until it removes it.
 
 ## Interop
 
@@ -221,8 +271,23 @@ See [Interop](@/docs/interop.md).
   default imports (`Basics`, `Array`, `Maybe`, `Result`, `String`, `Char`,
   `Debug`, `Inspect`) keep their names. Elm and Gren refuse every one of
   `core`'s names. See [Module names](@/docs/repositories.md#module-names).
-- `geng fmt` is part of the compiler and has no options.
+- `geng fmt` is part of the compiler and has one format, with nothing to
+  configure. `geng fmt --check` changes nothing and fails if a file is not
+  formatted, for CI.
+- Several packages and programs in one repository make a
+  [workspace](@/docs/repositories.md#several-packages-in-one-repository-a-workspace),
+  whose members name each other as `"workspace"`.
 - There is no REPL.
+
+The commands you will reach for first:
+
+| Command | What it does |
+|---|---|
+| `geng init` | start a project: a `geng.toml` and a `src/` ([Getting started](@/docs/getting-started.md)) |
+| `geng make`, `geng run`, `geng test` | build a program, build and run it, run the project's tests |
+| `geng doc` | read the documentation of any package, module or name the project can reach; `geng doc --search fold` finds names |
+| `geng help` | the built-in guide; `geng help language` covers this page's ground, and `geng help --llm` is what a language model should read first |
+| `geng checks` | report what the compiler proved about a program, and where it falls back to a default ([a case study](@/docs/checks-report.md)) |
 
 See [Tooling](@/reference/tooling.md).
 

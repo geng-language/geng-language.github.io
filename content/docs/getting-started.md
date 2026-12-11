@@ -16,13 +16,20 @@ Not yet available.
 ## Your first program
 
 A Geng application is a directory with a `geng.toml` file and a `src/`
-directory. The manifest says which runtime the program is built for:
+directory. In an empty directory, `geng init --platform=node` writes the
+manifest, which says which runtime the program is built for:
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "node"
+source-directories = ["src"]
+
+[dependencies]
 ```
+
+`geng init` with no flag starts a browser application, and `--package`
+starts a package instead.
 
 Create `src/Main.geng`:
 
@@ -54,7 +61,7 @@ The same program runs on the Erlang virtual machine. Change the manifest:
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "beam"
 target = "beam"
 ```
@@ -68,7 +75,7 @@ To build a Linux executable, change the manifest again:
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "os"
 target = "native"
 ```

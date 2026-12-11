@@ -140,11 +140,14 @@ before the call.
   allowed: reading it inside the function that a fold calls, and reading an
   element of a builder of builders without taking it out.
 - A function given to `Task.andThen`, `Task.onError` or `Task.map` may use a
-  builder it captured, since a task runs that function at most once. Any
-  other function that captures a builder uses it when the function is made.
+  builder it captured, since a task runs that function at most once. So may
+  one given to a function of your own that calls its callback at most once
+  and does not store it. Any other function that captures a builder uses it
+  when the function is made.
 - A generic function that keeps a value twice cannot be given a builder.
 - You never write any of the points in this list. The compiler works them
-  out, and `geng docs` lists them for each function.
+  out, and `geng package docs` writes them into each function's
+  documentation.
 - The rules are the same on every target: a program refused on one is
   refused on all. On JavaScript and native targets a builder is a buffer
   written in place; on the BEAM it is a persistent tree.
@@ -183,6 +186,7 @@ is, and either costs a few steps a write.
 
 What a function does with its arguments, whether written (`taken`,
 `@affine`) or worked out by the compiler, is part of its interface.
-`geng docs` lists it for each exposed function, and `geng package diff`
+`geng package docs` writes it into each exposed function's documentation,
+and `geng package diff`
 compares it between versions. Each fact limits what a caller may do, so
 gaining one is a major change and losing one is minor.
