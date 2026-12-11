@@ -249,7 +249,7 @@ can drift away from. On the BEAM target, `--debug-info` lets
 
 Code an LLM writes compiles, reads well, and can still hide a
 `Maybe.withDefault 0` that quietly turns a missing value into a wrong
-answer. `geng checks` finds every such fallback, a default value or a
+answer. `geng report proofs` finds every such fallback, a default value or a
 `Nothing` branch, and says whether it can ever run, and when. Here are two
 functions that end the same way:
 
@@ -273,8 +273,8 @@ total =
     firstScore [ 3, 1 ] + middle [ 4, 5, 6 ]
 ```
 
-<div class="checks" role="figure" aria-label="What geng checks reports for this program">
-<div class="checks-head"><span class="checks-prompt">$ geng checks Main</span><span class="checks-scope">scores</span></div>
+<div class="checks" role="figure" aria-label="What geng report proofs reports for this program">
+<div class="checks-head"><span class="checks-prompt">$ geng report proofs Main</span><span class="checks-scope">scores</span></div>
 <div class="checks-totals">
 <span class="checks-total held"><b>1</b> checks hold</span>
 <span class="checks-total never"><b>1</b> fallbacks never run</span>
@@ -306,7 +306,7 @@ back on a default instead of failing, and the input that makes it. You read
 those rows instead of every line. An LLM can work through the same list:
 turn a reachable fallback into a rule the compiler checks, build again, and
 watch the row move to *never runs*.
-[Case study: puritty's checks, round by round](@/docs/checks-report.md)
+[Case study: puritty's checks, round by round](@/docs/proofs-report.md)
 follows a terminal emulator, written largely by an LLM, through nine rounds
 of that.
 

@@ -33,7 +33,7 @@ names and options may still change.
 | `geng fmt` | Built |
 | `geng test` | Built, on every target |
 | [`Geng.Explore`](@/docs/explore.md): every order of a state machine's steps, in a test | Built, as the separate package `github.com/geng-language/explore` |
-| `geng protobuf` | Built |
+| `geng generate protobuf` | Built |
 | Package manager (git-based, no registry) | Built; nothing published yet |
 | REPL | None, by design |
 

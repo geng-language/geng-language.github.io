@@ -64,7 +64,7 @@
   --header-muted: #9ccfb6;
   --band-bg: #e4f0e9;
   --band-line: rgba(11, 122, 83, 0.2);
-  /* The checks report's outcomes, as its HTML page colours them. */
+  /* The proofs report's outcomes, as its HTML page colours them. */
   --ok: #23734a;
   --ok-bg: #e3f3ea;
   --warn: #9a5b00;
@@ -522,7 +522,7 @@ a { color: var(--accent); }
 /* The same drawing, smaller, where it illustrates rather than explains. */
 .diagram-small svg { max-width: 34rem; }
 
-/* What `geng checks` reports for the home page's example. */
+/* What `geng report proofs` reports for the home page's example. */
 .checks {
   margin: 1.5rem 0;
   border: 1px solid var(--border);

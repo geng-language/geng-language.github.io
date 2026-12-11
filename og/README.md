@@ -12,5 +12,5 @@ await p.evaluate(() => document.fonts.ready);
 await p.screenshot({ path: 'static/og.png' });
 ```
 
-The checks-report excerpt in it is puritty's, from geng-lang's
+The proofs-report excerpt in it is puritty's, from geng-lang's
 `bench/proof-report` (PR13), as the home page's is.

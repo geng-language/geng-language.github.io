@@ -18,11 +18,20 @@ One program does everything:
 | `geng test` | build and run the project's tests, on its target |
 | `geng simulate <Module>` | run the module's simulations on a simulated world, every order of their events, then seeds |
 | `geng release` | build an OTP release (BEAM only) |
+| `geng profile <Module>` | build for native and report where its instructions go |
 | `geng fmt` | format source files |
-| `geng protobuf` | generate Geng modules from `.proto` files |
-| `geng docs` | a package's documentation |
+| `geng doc <name>` | show the documentation of a package, a module or a name |
+| `geng help <topic>` | a page of the built-in guide |
 | `geng init` | create a project |
+| `geng generate docs` | write a package's documentation to `docs.json` |
+| `geng generate protobuf` | generate Geng modules from `.proto` files |
+| `geng report proofs <Module>` | what the compiler proved about the program, and where it falls back to a default |
+| `geng report decisions <old> <new>` | what the compiler decided differently in two native builds |
 | `geng package ...` | install, uninstall and list outdated dependencies; validate a package; compare two versions' interfaces (`diff`) and choose the next version number (`bump`) |
+| `geng paths` | the paths the compiler uses |
+
+A command `geng` does not know is answered with the ones it may have meant:
+`geng docs` names `geng doc` and `geng generate docs`.
 
 `geng make` takes `--optimize` for a release build, which also refuses any
 use of `Debug`. On the native target, `--debug-info` keeps the generated C
@@ -94,7 +103,7 @@ normalizes everything else. The compiler does not require formatted code.
 
 ## Protobuf
 
-`geng protobuf` reads proto3 files and generates one Geng module per
+`geng generate protobuf` reads proto3 files and generates one Geng module per
 `.proto` file, with a decoder, an encoder and a default value for each
 message. Protobuf's integer types map directly to Geng's: `int32` is `Int`,
 `int64` is `Int64`, `uint32` is `UInt32`, and `uint64` is `UInt64`. The naming

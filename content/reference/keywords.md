@@ -175,7 +175,7 @@ firstWord words =
 Anywhere else, or with a reason that has no doc comment, the build refuses
 it.
 
-A mark never turns a check off. `geng checks`, which lists every fallback
+A mark never turns a check off. `geng report proofs`, which lists every fallback
 the compiler cannot prove never runs, shows a marked one with its reason's
 words, and fails when a marked fallback can never run or a reason is used
 by no mark.

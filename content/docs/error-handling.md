@@ -66,7 +66,7 @@ port given =
 ```
 
 The reason is a constructor of your own whose doc comment says why.
-`geng checks` lists every fallback the compiler cannot show never runs.
+`geng report proofs` lists every fallback the compiler cannot show never runs.
 It shows a marked one with its reason, and fails if a later change means
 the marked fallback can never run.
 

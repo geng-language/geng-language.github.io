@@ -1,8 +1,12 @@
 +++
-title = "Case study: puritty's checks, round by round"
-description = "How puritty, a terminal emulator written in Geng, used the checks report in nine rounds over one week: fallbacks turned into proofs, bugs found, and what the language learned."
+title = "Case study: puritty's proofs, round by round"
+description = "How puritty, a terminal emulator written in Geng, used the proofs report in nine rounds over one week: fallbacks turned into proofs, bugs found, and what the language learned."
 weight = 25
+aliases = ["/docs/checks-report/"]
 +++
+
+*The command was called `geng checks` until December 2026; this page uses
+its name now, `geng report proofs`.*
 
 [puritty](https://github.com/gilramir/puritty) is a terminal emulator
 written in Geng, and much of its code was written by an LLM. Code like that
@@ -11,7 +15,7 @@ scale. The question we wanted answered was smaller: **where does the program
 rely on something the compiler proved, and where does it quietly fall back
 to a default?**
 
-`geng checks` answers that question. This page follows nine rounds of
+`geng report proofs` answers that question. This page follows nine rounds of
 using it on puritty, over one week in November 2026. Each round starts
 with what the report said, and ends with what changed in the program,
 what it found, and what changed in Geng. The report lines are copied from
@@ -131,7 +135,7 @@ all of this at length.
 
 ## What the report says
 
-`geng checks` goes through every function and sorts what it finds into
+`geng report proofs` goes through every function and sorts what it finds into
 these groups. Each is a column in the tables below.
 
 - **checks hold**: rules the compiler proved in that function, such as a
@@ -168,12 +172,12 @@ counted only checks other than fallbacks:
 | 4 | `core` promises more, and the checker decides more | 180 | 14 | 0 | 107 |
 | 5 | rules on puritty's types | 177 | 14 | 0 | 112 |
 
-Round 6 was the first run of `geng checks` itself, which counts every
+Round 6 was the first run of `geng report proofs` itself, which counts every
 check. On the same code it counted 1,218 that hold where the prototype had
 counted 112. By the end of round 6, `vt` had 1,597 checks that hold, 151
 fallbacks that can run and 41 that never run.
 
-**The whole program** (`geng checks Main`):
+**The whole program** (`geng report proofs Main`):
 
 | round | what changed | checks hold | never run | can run | open | meant |
 |---|---|---:|---:|---:|---:|---:|
@@ -486,7 +490,7 @@ the cap and cannot wrap. Note how the test is written: `b > cap - a`
 rather than `a + b > cap`. The second form would compute the sum that
 might wrap in order to ask whether it wraps.
 
-The same day, `geng checks` was built as a command, and `core`'s
+The same day, `geng report proofs` was built as a command, and `core`'s
 `Array.Builder.get` gained a contract like `Maybe.map`'s. Then every
 cell read the compiler could see was proved, which took the core's
 fallbacks that never run from 14 to 41.
@@ -506,7 +510,7 @@ speed.
 
 ## Round 7: the whole program, and a guard
 
-`geng checks Main` ran over all of puritty for the first time: the
+`geng report proofs Main` ran over all of puritty for the first time: the
 application, the window, and the tmux and ssh packages. From here on the
 report is the command's own output: a line of totals, then one line per
 finding.
@@ -551,7 +555,7 @@ event decoder could read past a short buffer coming from C; a short or
 broken buffer now ends the events.
 
 Then the fallbacks that could run were recorded as a **baseline**, a list
-of them by module and function. Run with `--baseline`, `geng checks`
+of them by module and function. Run with `--baseline`, `geng report proofs`
 fails when it finds a fallback that can run and is not on the list, or
 any open check. That makes the report a guard: new code that adds a
 silent `Maybe.withDefault 0` is caught.
@@ -727,7 +731,7 @@ unreadable confirmation already did. After the fixes, the report reads:
 Each round asked something of the language, and the language changed:
 
 - **The report itself** (rounds 1, 6): "checks hold" in place of a
-  percentage, every sum asked about, and `geng checks` as a command with
+  percentage, every sum asked about, and `geng report proofs` as a command with
   a baseline.
 - **`core` contracts** (rounds 4, 6, 8): `Maybe.map`,
   `Array.Builder.get`, `keepIf`, the sorts, `setMany`, `takeFirst`,
