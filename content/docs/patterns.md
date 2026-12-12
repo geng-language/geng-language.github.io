@@ -102,5 +102,5 @@ weight = 50
 ### Open questions
 
 - Which of these depend on packages not yet chosen for the standard library? Those recipes can wait or name the package explicitly.
-- Exit codes: there is no designed API for choosing an exit status yet (completing `main` exits 0, a crash exits 1).
-- Native programs (`runtime = "os"`) will use a portable `os` layer that is designed but not built; recipes for files and processes may need a Node.js and an `os` version.
+- Exit codes: completing `main` exits 0 and a crash exits 1; `setExitCode` and `exitWithCode` (in `Node`, `Os.Env` and `Beam`) take a `UInt8` for any other status. The recipe needs one version per runtime package.
+- Native programs (`runtime = "os"`) use the `os` package; recipes for files and processes may need a Node.js and an `os` version.

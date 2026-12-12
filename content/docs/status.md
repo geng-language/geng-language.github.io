@@ -8,13 +8,18 @@ weight = 90
 
 Geng is in development and has not been released. The language design is
 settled. The compiler builds programs for JavaScript, for the Erlang virtual
-machine (the BEAM), and as native Linux executables and shared libraries.
-Nothing is published yet: there is no installer and no first-party package
-you can depend on.
+machine (the BEAM), and as native executables and shared libraries. The
+compiler runs on Linux on x86-64, and builds native programs for Linux and
+for Windows. Nothing is published yet: there is no installer and no
+first-party package you can depend on.
 
-The first release will be an alpha, published together with a large native
-application written in Geng. Being an alpha, its standard library, command
-names and options may still change.
+Two large applications are written in Geng and published: the
+[puritty](https://github.com/gilramir/puritty) terminal emulator, a native
+program, and the
+[Story-Point Saloon](https://github.com/gilramir/story-point-saloon), a web
+application with its server on the BEAM and its front end in the browser.
+The first release, 0.1.0, will be an alpha. Being an alpha, its standard
+library, command names and options may still change.
 
 ## What works
 
@@ -24,14 +29,19 @@ names and options may still change.
 | Typed intermediate representation (Core) shared by every backend | Built |
 | JavaScript backend (browser and Node.js) | Built |
 | BEAM backend, including OTP applications, supervision and releases | Built |
-| Native backend: Linux executables, and shared libraries called from C, Go and Python | Built, for Linux on x86-64 |
-| Native on Windows and macOS | Planned, Windows first |
+| Native backend: executables, and shared libraries called from C, Go and Python | Built, for Linux on x86-64 |
+| Native programs for Windows | Built, from Linux with a cross compiler; the compiler itself does not run on Windows |
+| Native on macOS | Planned |
 | WebAssembly (WasmGC) backend | Planned |
 | JVM backend | Planned |
 | [Refinement types](@/docs/intro-to-refinement-types.md) | Built, on every target; `geng package` gives a changed refinement its semver magnitude |
-| [Affine builders](@/docs/builders.md) | Built: checked on every build and every target; `geng docs` and `geng package` report what each function does with its arguments |
+| [Affine builders](@/docs/builders.md) | Built: checked on every build and every target; `geng generate docs` and `geng package` report what each function does with its arguments |
 | `geng fmt` | Built |
 | `geng test` | Built, on every target |
+| [`geng report proofs`](@/docs/proofs-report.md): what the compiler proved, and every fallback that can run | Built |
+| [`geng simulate`](@/docs/simulation.md): a whole program on a simulated clock, file system and child processes | Built, on JavaScript, as the separate package `github.com/geng-language/simulation` |
+| `geng doc` and `geng help`: documentation and a guide in the terminal | Built |
+| [Workspaces](@/docs/repositories.md): several packages and programs in one repository | Built |
 | [`Geng.Explore`](@/docs/explore.md): every order of a state machine's steps, in a test | Built, as the separate package `github.com/geng-language/explore` |
 | `geng generate protobuf` | Built |
 | Package manager (git-based, no registry) | Built; nothing published yet |
@@ -44,49 +54,56 @@ few places where they differ are recorded with their reasons.
 
 ## Roadmap
 
-In order:
-
-1. **Self-hosting and Windows.** The compiler's front end, today a fork of
-   Gren's Haskell compiler, is rewritten in Geng, and native code gains a
-   Windows target, so that the compiler itself runs on Windows.
-2. **A second large application:** a web application with a Geng server on
-   the BEAM and a Geng front end in the browser, to find what those two
-   targets lack.
-3. **WebAssembly**, using WasmGC so the browser owns the heap.
-4. **The JVM.**
-5. **Before the public release**, a review of the `geng` command and of the
-   standard library, and release notes for each target.
-
-The alpha does not wait for the end of this list. It comes when the first
-application is ready to publish.
+1. **0.1.0**, next. The compiler and the standard library are versioned
+   0.1.0 and move into one repository, `geng-language/geng`, with a binary
+   tarball for Linux on x86-64. puritty and the Story-Point Saloon then
+   build with the released compiler, and each target gets release notes.
+   From then on, Geng does not follow Gren's releases.
+2. **0.2**, planned: structured concurrency, one application built for
+   several runtimes, and a full review of the `geng` command's names and
+   options.
+3. **WebAssembly**, planned, using WasmGC so the browser owns the heap.
+4. **The JVM**, planned.
 
 ## Standard library
 
-Geng has a small `core` library today, plus packages for Node.js, the BEAM,
-the operating system (`os`, for native programs) and a few other areas.
-Which packages make up the standard library has not been decided. The goal
-is one large, consistent collection, as Go, Python and Erlang/OTP have,
-rather than a small core and scattered packages. That review comes before
-the public release, so there is no standard library documentation yet.
+The standard library ships with the toolchain, and from 0.1.0 it carries
+the toolchain's version. A manifest never lists it: importing one of its
+modules is enough. It holds:
+
+- `core`
+- the platforms: `node`, `browser`, `beam` and `os`
+- `stream`, `url`, `crypto`, `log` and `protobuf`
+- `toml` and `civil-time`
+- `test`, with a test runner for each platform
+- `compiler-common`, `format` and `compiler-node`, for programs that read
+  and write Geng source
+
+Other packages, such as `explore`, have versions of their own and are
+listed in a manifest like any dependency. `geng doc` shows the
+documentation of any standard module or name: `geng doc Array.map`, or
+`geng doc --search WORD` to find one.
 
 ## What may change
 
 - **Structured concurrency.** A concurrency package, where every concurrent
   task runs inside a scope that waits for it, is designed but not built.
-  Until it exists, `core` has an interim `Process.spawn`.
-- **The command-line tool.** Command names and options are reviewed before
-  release.
+  It is planned for 0.2. Until then, `core` has an interim `Process.spawn`.
+- **The command-line tool.** A full review of command names and options is
+  planned for 0.2.
 - **Refinement types.** A record's rule is written on its fields or over the
   whole record, and is a type invariant that goes anywhere a type does; a
-  refined type alias cannot take a value as a parameter. Only `Int`s,
-  `Bool`s, a record's fields of those types and a few sizes can be refined. Patterns
-  are facts, a condition can say whether a `Maybe` is a `Just`
-  (`Maybe.isJust`), and a program can define measures of its own
-  (`@measure`), but not yet recursive ones, such as a tree's size; those
-  come next, then `modBy` and refinements inside type arguments. `geng
-  package diff` does not yet see a change to a measure's body.
+  refined type alias cannot take a value as a parameter. Integers of every
+  size (including `BigInt`), `Bool`s, a record's fields of those types,
+  the elements of an `Array`, `Dict` or `Set`, and sizes can be refined,
+  and a rule may use `modBy`, `divFloor` and `remainderBy`. Patterns are
+  facts, a condition can say whether a `Maybe` is a `Just` (`Maybe.isJust`)
+  or a `Result` is `Ok` (`Result.isOk`), and a program can define measures
+  of its own (`@measure`), but not yet recursive ones, such as a tree's
+  size. `geng package diff` does not yet see a change to a measure's body.
 - **Affine types.** An `@affine` type cannot have `@derive(…)`, and whether
   `Array.map` should hand each builder on instead of lending it is still
   open.
-- **Class declarations.** Only `core` can declare classes and instances
-  today. Opening this to all code is possible later.
+- **Class declarations.** Only the packages that ship with the toolchain
+  can declare classes and instances. Opening this to all code is possible
+  later.

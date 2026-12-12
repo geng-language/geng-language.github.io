@@ -157,6 +157,12 @@ main =
         |> Task.onError (\err -> Console.writeErr (errorToString err))
 ```
 
+A program that handles its error this way still ends with exit status 0.
+To report failure to whatever started it, set the status as well:
+`setExitCode` sets it and lets `main` finish, and `exitWithCode` ends the
+program at once. Both take a `UInt8`, 0 to 255, and are in each runtime's
+package: `Node`, `Os.Env` and `Beam`.
+
 ## Things that crash in other languages
 
 | Situation | Python / Go / C++ | Geng |
@@ -190,7 +196,8 @@ what happened, and exit status 1:
   limit. Where that can happen, a `…Checked` form, such as
   `Bytes.flattenChecked`, returns a `Maybe` instead.
 - **`Debug.todo`**, which you write yourself for code that is not finished.
-  It names its module and line, and an `--optimize` build refuses it.
+  It names its module and line. An `--optimize` build refuses it, and so
+  does a package.
 
 A crash is never how a function reports an ordinary failure. That is what
 `Maybe`, `Result` and `Task` are for.

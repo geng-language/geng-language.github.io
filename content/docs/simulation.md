@@ -154,8 +154,9 @@ choices.
   repeats.
 - **Child processes**, through stand-ins.
 
-Only JavaScript programs are simulated, and HTTP, file watching and file
-ownership are not yet. A build that reaches an effect with no simulation is
+Only programs built to JavaScript are simulated: a `beam` or `native`
+project is refused. HTTP, file watching and file ownership are not
+simulated yet. A build that reaches an effect with no simulation is
 refused, and names the file it needs.
 
 ## Stand-ins for the programs it starts
@@ -178,10 +179,16 @@ Simulation.task "the build reports a compiler error" build
 ```
 
 A stand-in's time is virtual, so which of two programs ends first is a
-choice too. A stand-in can also be a task that does what the program would
-do to the simulated world, as a `git clone` writes a checkout
-(`programTask`). It can talk to the program over its streams, reading a line
-and answering before the next (`programTalking`).
+choice too. A program with no stand-in fails to start, as one that is not
+installed does. There are four kinds of stand-in:
+
+- `program`: from the arguments to how the program ends, as above.
+- `programWithInput`: the same, also given everything written to the
+  program's input.
+- `programTask`: a task that does what the program would do to the
+  simulated world, as a `git clone` writes a checkout.
+- `programTalking`: a task given the child's streams, which reads a line
+  and answers before the next, for a program that holds a conversation.
 
 ## Faults
 
@@ -194,7 +201,9 @@ With a budget of faults, every operation that can fail becomes a choice, and
 the search tries runs with the fewest faults first. A fault leaves what the
 real failure leaves. A `writeFile` that fails with `ENOSPC` has already
 emptied the file, as node's does. A close that fails has still closed it. A
-child may fail to start.
+child may fail to start. `Simulation.noMoreFaults` ends the faults part way
+through a run, so the task can go on to check that what a fault broke does
+not break what comes after.
 
 This is how Geng's own compiler found a bug. A build that failed while
 writing `geng.lock` left the lock empty, and every later build refused to
@@ -204,10 +213,15 @@ and renamed into place, and the same simulation passes over 158,000 runs.
 ## Simulating a real program
 
 The simulated file system can start with a host directory's files
-(`Simulation.withFiles`), so a real project can be a simulation's input. A
-stand-in can replay a recording of the real program it stands in for. Geng's
-compiler is simulated this way from `geng make`'s command line to its end,
-for JavaScript, BEAM and native builds. The compiler's backend, `erlc`,
+(`Simulation.withFiles`), so a real project can be a simulation's input.
+`Simulation.hostFiles` reads a host directory outside the simulated world,
+where no fault reaches, for a stand-in's own data, and
+`Simulation.withEnvironment` adds variables to the simulated environment,
+which a child inherits. A stand-in can replay a recording of the real
+program it stands in for. Geng's
+compiler, itself a JavaScript program, is simulated this way from
+`geng make`'s command line to its end, building for JavaScript, BEAM and
+native. The compiler's backend, `erlc`,
 `escript` and `clang` replay recordings of their real runs, and a recording
 that no longer matches what the compiler sends fails the simulation. One of
 these simulations checks that a refused build leaves the last good one in

@@ -111,12 +111,17 @@ adds 1. Nothing about the loop had to be written down for it.
 
 ### What it can and can't check
 
-Refinements are deliberately small. A condition can compare whole numbers,
-do simple arithmetic, and talk about sizes such as `Array.length` and
-`String.count`. It can't decide whether a string is a valid email address,
-or whether a key is in a `Dict`; the module pattern from
+Refinements are deliberately small. A condition can compare whole numbers
+of any integer type, do simple arithmetic, test a `Bool`, and talk about
+sizes such as `Array.length` and `String.count`, about whether a `Maybe` is
+a `Just`, and about measures of your own, small functions marked
+`@measure`. It can also say that a value was read out of a container, such
+as a key taken from a `Dict`. It can't decide whether a string is a valid
+email address, or whether some other string is a key of a `Dict`; the
+[full list](@/reference/refinement-types.md#conditions) says exactly what a
+condition may hold. For rules beyond it, the module pattern from
 [Part 3](@/docs/functional-programming/modeling-data.md#modules-instead-of-private-fields)
-is still the tool for those. And data from outside, such as the lines of a
+is still the tool. And data from outside, such as the lines of a
 file, still has to be checked once when it comes in. What goes away is
 checking it again everywhere else.
 
@@ -139,8 +144,8 @@ rows =
         |> Array.indexedMap (\i line -> { number = i + 1, line = line })
 ```
 
-`Debug.log` is for development builds only, so one can't be left behind in a
-release by accident.
+`Debug.log` is for development only: an optimized build refuses it, and so
+does a package, so one can't be left behind in a release by accident.
 
 To turn any value into text on purpose, for a log or an error message, use
 `inspect`, which works on records, custom types, arrays and dictionaries, and

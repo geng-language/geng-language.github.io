@@ -5,7 +5,8 @@ weight = 50
 +++
 
 > [!NOTE]
-> Command names and options will be reviewed before the first release.
+> Command names and options may still change: a full review of them is
+> planned for 0.2.
 
 ## The `geng` command
 
@@ -16,22 +17,22 @@ One program does everything:
 | `geng make <Module>` | compile a program whose `main` is in `<Module>` |
 | `geng run <Module>` | compile and run it |
 | `geng test` | build and run the project's tests, on its target |
+| `geng report proofs <Module>` | report what the compiler proved about the program, and every fallback that can run ([case study](@/docs/proofs-report.md)) |
 | `geng simulate <Module>` | run the module's simulations on a simulated world, every order of their events, then seeds |
-| `geng release` | build an OTP release (BEAM only) |
-| `geng profile <Module>` | build for native and report where its instructions go |
+| `geng release <Module>` | build an OTP release (BEAM only) |
+| `geng profile <Module>` | build a native program and report where its instructions go, by line |
+| `geng report decisions <dir> <dir>` | compare what the compiler decided in two native builds made with `--debug-info` |
 | `geng fmt` | format source files |
-| `geng doc <name>` | show the documentation of a package, a module or a name |
-| `geng help <topic>` | a page of the built-in guide |
-| `geng init` | create a project |
 | `geng generate docs` | write a package's documentation to `docs.json` |
 | `geng generate protobuf` | generate Geng modules from `.proto` files |
-| `geng report proofs <Module>` | what the compiler proved about the program, and where it falls back to a default |
-| `geng report decisions <old> <new>` | what the compiler decided differently in two native builds |
+| `geng doc <name>` | show the documentation of a package, module or name the project can reach |
+| `geng help <topic>` | print a page of the built-in guide; `geng help --llm` is what a language model should read first |
+| `geng init` | create a project |
+| `geng paths` | print the paths the compiler uses: its backend, its cache and the project |
 | `geng package ...` | install, uninstall and list outdated dependencies; validate a package; compare two versions' interfaces (`diff`) and choose the next version number (`bump`) |
-| `geng paths` | the paths the compiler uses |
 
-A command `geng` does not know is answered with the ones it may have meant:
-`geng docs` names `geng doc` and `geng generate docs`.
+Every command takes `--help`. A command `geng` does not know is answered with
+the ones it may have meant: `geng docs` names `geng doc` and `geng generate docs`.
 
 `geng make` takes `--optimize` for a release build, which also refuses any
 use of `Debug`. On the native target, `--debug-info` keeps the generated C
@@ -46,7 +47,7 @@ An application:
 
 ```toml
 [application]
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 runtime = "node"
 
 [dependencies]
@@ -61,7 +62,7 @@ name = "github.com/you/project-core"
 version = "0.1.0"
 summary = "The rules of the game, with no effects."
 license = "ISC"
-geng = "0.6.0 <= v < 0.7.0"
+geng = "0.6.0 <= v"
 
 [platform]
 runtime = "any"

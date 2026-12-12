@@ -264,7 +264,7 @@ Some rules are about values, not shapes. A percentage is an `Int` from 0 to
 100. An email address is a `String` with an `@` in it. The types `Int` and
 `String` allow far more than that.
 
-Today, Geng enforces rules like these with an opaque type. The module wraps
+One way to enforce rules like these is an opaque type. The module wraps
 the value in a custom type and does not expose the constructor:
 
 ```geng

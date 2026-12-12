@@ -63,8 +63,9 @@ help =
   exposes it.
 - Letters come from any script, by a fixed version of the Unicode database;
   module names are ASCII only.
-- A name cannot shadow another in scope. [Keywords](@/reference/keywords.md)
-  lists the reserved words.
+- A name cannot shadow another local or top-level name in scope; a
+  definition may take the name of something an import exposes.
+  [Keywords](@/reference/keywords.md) lists the reserved words.
 
 ## Layout
 
@@ -163,6 +164,7 @@ In a `when`, a function's arguments, and a `let`'s left-hand side:
 | `_` | anything |
 | `x` | anything, and names it |
 | `0`, `'a'`, `"x"` | that literal |
+| `-1`, `-0x10` | a negative number, its minus sign right before the digits |
 | `Nothing`, `Just x`, `Just (Ok x)` | a constructor, and its argument |
 | `{ x, y }` | a record, naming its fields |
 | `{ x = 0, y }`, `{ rest = more }` | a field matched by a pattern, or named another way |

@@ -18,6 +18,7 @@ Geng's numeric types have the same size and behavior on every platform.
 | `Float32` | 32-bit IEEE 754 | |
 | `Int8`, `UInt8`, `Int16`, `UInt16` | 8 and 16 bits | for binary formats and interop |
 | `BigInt` | any size | an integer with no width; see [below](#bigint) |
+| `BigDecimal` | any size | an exact decimal; see [below](#bigdecimal) |
 
 ### Literals
 
@@ -69,7 +70,7 @@ next a =
 
 The `BigInt` module has the rest: conversions to and from `Int`, `Int64`,
 `Float` and strings in any base; division that answers a `Maybe` for a zero
-divisor (`quotBy`, `divBy`, `modBy`), beside `//` and `modBy`'s `0`; and
+divisor (`quotBy`, `remainderBy`, `divBy`, `modBy`), beside `//` and `modBy`'s `0`; and
 bits, read as two's complement of unbounded width, so `complement 5 == -6`.
 A width is a question you ask of a value, not a property it carries:
 `BigInt.maskTo 64 x` is what `x` looks like as a `UInt64`,
@@ -77,6 +78,27 @@ A width is a question you ask of a value, not a property it carries:
 whether it fits 128 bits. A width can also be a
 [refinement](@/reference/refinement-types.md),
 `(a : BigInt where 0 <= a && a < 2 ^ 128)`.
+
+### BigDecimal
+
+A `BigDecimal` is an exact decimal number, a `BigInt` and a count of
+decimal places, for money and other values a `Float` cannot hold exactly.
+`add`, `subBy` and `mul` keep every digit. `divBy` divides exactly or
+answers `Nothing`, for a zero divisor or a quotient that never ends, as
+`1 / 3` does. Only `divByTo` and `roundTo` round, and they take the number
+of places and a `Rounding` (`HalfEven`, `HalfUp`, `Floor`, ...). It is not a member of `Num`, so its arithmetic is
+the `BigDecimal` module's functions rather than the operators:
+
+```geng
+import BigDecimal exposing (BigDecimal)
+
+
+threeTenths : Maybe String
+threeTenths =
+    BigDecimal.fromString "0.1"
+        |> Maybe.map (\d -> BigDecimal.add d (BigDecimal.add d d) |> BigDecimal.toString)
+        -- Just "0.3"
+```
 
 ### Float equality and ordering
 
@@ -86,8 +108,9 @@ float. That makes floats usable as `Dict` keys.
 
 ### Transcendental functions
 
-`sin`, `cos`, `log`, `exp`, `pow` and the rest are written in Geng, as a port
-of fdlibm, the library behind Java's `StrictMath`. They give bit-for-bit the
+`Math`'s `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` and
+`logBase`, and `^` on a `Float`, are written in Geng, as a port of fdlibm,
+the library behind Java's `StrictMath`. They give bit-for-bit the
 same result on every platform. They are slower than the platform's own math
 library, which matters in tight numeric loops.
 
@@ -174,8 +197,11 @@ type alias Nat =
 
 A refined alias goes where a signature names a value, in a field of a
 record written there (`{ count : Nat } -> Int`), in a field of a type
-alias's record, or as a variant's whole argument. `Array Nat` and `Maybe
-Nat` are errors, since nothing there is checked.
+alias's record, or as a variant's whole argument. In a signature it may
+also be the element of an `Array`, a builder or a `Set`, the payload of a
+`Maybe`, or a `Dict`'s key or value: `Array Nat -> Int`, `Maybe Nat`,
+`Dict String Nat`. Anywhere else, such as an expression or the type
+argument of a `Result`, it is an error, since nothing there is checked.
 
 An alias over a record states a rule about its fields, on the fields or on
 the whole record. These two are the same type:
@@ -227,11 +253,13 @@ The classes available are:
 | `Eq` | `==`, `/=` | derived for most types |
 | `Ord` | `compare`, `<`, `>`, `<=`, `>=` | derived for most types |
 | `Inspect` | `inspect` | derived for most types |
-| `Num` | `+`, `-`, `*`, `^`, `negate` | every numeric type |
-| `Integral` | `//`, `remainderBy`, `modBy` | integer types |
-| `Fractional` | `/`, `isNaN`, `isInfinite` | `Float`, `Float32` |
-| `Bits` | `and`, `or`, `xor`, shifts | every integer type |
+| `Num` | `+`, `-`, `*`, `^`, `negate`, `fromInt` | every numeric type but `BigDecimal` |
+| `Integral` | `//`, `divFloor`, `remainderBy`, `modBy` | integer types, `BigInt` included |
+| `Fractional` | `/`, `isNaN`, `isInfinite`, `fromFloat` | `Float`, `Float32` |
+| `Bits` | `and`, `or`, `xor`, `complement`, shifts, `popCount` | the fixed-width integer types; `BigInt` has its own in its module |
 | `Appendable` | `++` | `String`, `Array a` |
+| `Inbound`, `Outbound` | checking a value that comes from Erlang, converting one that goes to it | every type, without asking |
+| `Migrate` | reading a value an earlier build made, across an upgrade on the BEAM | every type, without asking |
 
 `Eq`, `Ord` and `Inspect` are derived structurally for every type whose
 constructors are visible. An abstract type asks for them with

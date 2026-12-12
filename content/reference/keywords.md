@@ -59,8 +59,8 @@ import Task exposing (Task)
 ```
 
 Geng forbids `exposing (..)` on a whole module, in both `module` and `import`
-lines, so every name used unqualified is listed where it is imported. (This
-rule is decided but the compiler does not enforce it yet.)
+lines, so every name used unqualified is listed where it is imported. The
+compiler refuses it and names the list to write instead.
 
 ## Types
 
@@ -120,8 +120,8 @@ area shape =
             0.0
 ```
 
-Patterns can be literals, constructors, records, arrays and `_`, which matches
-anything:
+Patterns can be literals, negative numbers included (`-1 ->`), constructors,
+records, arrays and `_`, which matches anything:
 
 ```geng
 describe : Array String -> String
@@ -196,7 +196,9 @@ summary items =
     "value " ++ inspect cents
 ```
 
-A name cannot shadow another name that is already in scope.
+A name cannot shadow another local or top-level name that is already in
+scope. A definition may have the name of something an import exposes; in
+that module the name means the definition.
 
 ## Classes and instances
 
@@ -213,7 +215,9 @@ member : Eq a => a -> Array a -> Bool
 For now, only Geng's own first-party packages can declare classes and
 instances; opening both to everyone is planned. Application code uses the
 classes `core` provides: `Eq`, `Ord`, `Inspect`, `Num`, `Integral`,
-`Fractional`, `Bits` and `Appendable`. `class` and `instance` are contextual
+`Fractional`, `Bits` and `Appendable`, and `Inbound`, `Outbound` and
+`Migrate` for values that cross to Erlang or outlive an upgrade on the BEAM
+([Types](@/reference/types.md#classes-and-constraints)). `class` and `instance` are contextual
 keywords, so they can still be used as ordinary names elsewhere.
 
 ## Attributes

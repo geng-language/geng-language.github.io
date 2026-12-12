@@ -140,7 +140,8 @@ See [Platforms and targets](@/docs/platforms.md).
 
 ### How do I debug without print statements?
 
-`Debug.log` prints a value and returns it, in development builds. `inspect`
+`Debug.log` prints a value and returns it, in an application's development
+builds; an optimized build and a package refuse it. `inspect`
 turns any value into a string and can be used anywhere, including in
 production code.
 
@@ -170,5 +171,10 @@ Not yet.
 
 ### Where is the standard library documentation?
 
-Which packages form the standard library has not been decided. See
+In the terminal. The standard library (`core`, `node`, `browser`, `beam`,
+`os`, `stream`, `url`, `crypto`, `log`, `protobuf`, `toml`, `civil-time`,
+`test`, `compiler-common`, `format` and `compiler-node`) ships with the
+toolchain, and `geng doc` shows any of its modules or names:
+`geng doc Array.map`, `geng doc Dict`, or `geng doc --search WORD` to find
+one. See
 [Status and roadmap](@/docs/status.md#standard-library).

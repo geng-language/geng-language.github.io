@@ -327,9 +327,10 @@ Full rules: [A builder's length](@/reference/affine-types.md#a-builders-length).
 ## In a package
 
 What a function does with its arguments is part of its interface, whether
-you wrote it (`taken`, `@affine`) or the compiler worked it out. `geng docs`
-lists these facts for each exposed function, and `geng package diff`
-compares them between versions. Each one limits what a caller may do, so
+you wrote it (`taken`, `@affine`) or the compiler worked it out.
+`geng generate docs` writes these facts into the documentation of each
+exposed function, `geng doc` shows them, and `geng package diff` compares
+them between versions. Each one limits what a caller may do, so
 gaining one is a major change and losing one is minor.
 
 Full rules: [In a package](@/reference/affine-types.md#builders-in-a-package).
@@ -340,10 +341,10 @@ Nothing for code that does not use builders. For code that does, the check
 is what makes them reliably fast. Without it, a builder that was
 accidentally kept around would still give the right answer, but would
 quietly copy itself on every write. With it, that code does not compile.
-And since every program is checked, a write can be a plain store into the
-buffer, with no bookkeeping: up to twice as fast on Geng's own terminal
-renderer. (Today builders still keep that bookkeeping; dropping it is
-next.)
+And since every program is checked, a write is a plain store into the
+buffer, with no record of what it replaced: builder-heavy code runs 1.1 to
+2.1 times faster than with that record kept, and `Builder.set` costs about
+3.9 ns instead of about 5.
 
 On JavaScript, and natively, a builder is a buffer written in place. On the
 BEAM it is a persistent tree, as before. The rules are the same everywhere:

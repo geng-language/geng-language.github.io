@@ -41,8 +41,10 @@ Geng body.
 
 ## Checking what comes back
 
-On the BEAM, every value coming from Erlang is checked against the declared
-type before Geng code sees it. A term that does not match is reported at the
+A value coming back from host code is checked against the declared type
+before Geng code sees it. On the BEAM every term is checked. On
+JavaScript numbers, booleans, strings, `Bytes` and arrays of them are
+checked, and an opaque handle is passed as it is. A value that does not match is reported at the
 boundary, naming where it came in and what the type allows.
 
 ## JavaScript
@@ -82,21 +84,66 @@ Erlang processes.
 ## C
 
 A `c` line names a C function, implemented in a file under the package's
-`src/Ext/`, such as `src/Ext/hash.c`. The build compiles each file with a
-prototype generated from the Geng type, so a function with the wrong number
-of arguments or the wrong number types does not compile.
+`src/Ext/`, such as `src/Ext/shapes.c`. The build compiles each file with a
+prototype generated from the Geng type of every row the program calls, so
+a function with the wrong number of arguments or the wrong number types
+does not compile.
 
-Below that, C is trusted. Every Geng value that is not a number crosses as
-`void *`, so passing one kind of value where another was meant compiles,
-and can corrupt memory. Write a `c` implementation as carefully as any C.
+A record or custom type crosses as a pointer, and C reads and makes it
+through the generated header `geng_rows.h`. For each record a row takes or
+answers, it has a maker that takes the fields in alphabetical order and a
+reader for each field, named after the record's alias and module:
+
+```geng
+type alias Point =
+    { x : Int, y : Int }
+
+
+@externPure(c, "shapes_area")
+area : Point -> Int
+```
+
+```c
+#include "geng.h"
+#include "geng_rows.h"
+
+int32_t shapes_area(void *p) { return geng_Shapes_Point_x(p) * geng_Shapes_Point_y(p); }
+/* and geng_Shapes_Point_new(x, y) makes one */
+```
+
+A custom type whose constructors are exposed has a constant for each
+constructor, a `_tag` reader, and a maker and readers for each
+constructor. `geng.h` has the helpers for strings, bytes and arrays:
+`geng_bytes_length` and `geng_bytes_data` to read, `geng_string_from_utf8`,
+`geng_bytes_from` and `geng_array_of_pointers` to make, and so on. Only the
+makers, readers and helpers are promised; the structs behind them may
+change between releases.
+
+Below that, C is trusted. Every Geng value that is a pointer is `void *`
+in the prototype, so passing a `String` where an `Array` was meant
+compiles, and can corrupt memory. A number where a pointer belongs is
+caught at the boundary and ends the program. Write a `c` implementation as
+carefully as any C.
 
 A package or native application names the C libraries it links in its
-`geng.toml`, and the build asks `pkg-config` for their flags:
+`geng.toml`. The build asks `pkg-config` for the flags of those it knows,
+and links those listed under `libraries`, such as Windows' system
+libraries, as `-l<name>`. An application with a window on Windows also
+asks for the GUI subsystem, so that Windows opens no console beside it:
 
 ```toml
 [native]
 pkg-config = ["xcb", "xcb-render"]
+libraries = ["gdi32", "user32"]
+subsystem = "gui"
 ```
+
+The compiler runs on Linux, and builds Windows executables there too:
+`geng make Main --platform=windows --output=app.exe` runs the mingw-w64
+cross-compiler `x86_64-w64-mingw32-clang` and makes one static `.exe` for
+Windows 10 and 11. A package whose C differs between the two keeps it in
+`src/Ext/linux/` and `src/Ext/windows/`, and the build compiles the one
+for its platform. `geng help native` has the details.
 
 ## Checked before building
 
