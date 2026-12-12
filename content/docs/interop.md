@@ -138,6 +138,43 @@ libraries = ["gdi32", "user32"]
 subsystem = "gui"
 ```
 
+The same table takes a package's own flags: `include-directories` and
+`library-directories`, relative to its `geng.toml`, and `c-flags`,
+`cxx-flags` and `link-flags`, each element one argument:
+
+```toml
+[native]
+include-directories = ["vendor/sdk/include"]
+library-directories = ["vendor/sdk/lib"]
+libraries = ["sdk"]
+cxx-flags = ["-std=c++20"]
+```
+
+### C++
+
+A file under `src/Ext/` ending in `.cpp`, `.cc` or `.cxx` is C++. The build
+compiles it with `clang++`, or the compiler `GENG_CXX` names, as C++17
+unless `cxx-flags` says otherwise, and links the program with the C++
+compiler. `geng.h` and `geng_rows.h` are C++ as well as C, so a C++ row
+reads and makes records, strings and arrays as C does:
+
+```cpp
+#include <string>
+#include "geng.h"
+#include "geng_rows.h"
+
+extern "C" void *shapes_label(void *p) {
+    std::string s = std::to_string(geng_Shapes_Point_x(p)) + "," + std::to_string(geng_Shapes_Point_y(p));
+    return geng_string_from_utf8(s.data(), s.size());
+}
+```
+
+Each row is `extern "C"`. A C++ exception must not leave a row, since one
+that does ends the program; catch it, and answer a `Task` row's with
+`geng_fail`. And a Geng value is not kept in a C++ container while the row
+makes another: the collector does not look in that memory. Make Geng values
+straight into a Geng array instead.
+
 The compiler runs on Linux, and builds Windows executables there too:
 `geng make Main --platform=windows --output=app.exe` runs the mingw-w64
 cross-compiler `x86_64-w64-mingw32-clang` and makes one static `.exe` for
