@@ -23,7 +23,7 @@ One program does everything:
 | `geng profile <Module>` | build a native program and report where its instructions go, by line |
 | `geng report decisions <dir> <dir>` | compare what the compiler decided in two native builds made with `--debug-info` |
 | `geng fmt` | format source files |
-| `geng generate docs` | write a package's documentation to `docs.json` |
+| `geng generate docs` | write a package's documentation to `docs.json`, and with `--html DIR` as web pages: a page per module with its markdown beside it, linked to every package documented into the same directory, with one search |
 | `geng generate protobuf` | generate Geng modules from `.proto` files |
 | `geng doc <name>` | show the documentation of a package, module or name the project can reach |
 | `geng help <topic>` | print a page of the built-in guide; `geng help --llm` is what a language model should read first |
