@@ -38,7 +38,11 @@
       <a class="brand" href="{{ get_url(path='/') }}">{% set class = "brand-mark" %}{% include "partials/wordmark.html" %}<span class="brand-tagline">{{ config.extra.tagline }}</span></a>
       <nav class="site-nav">
         {% for item in config.extra.nav %}
+        {% if item.url is starting_with(pat="https://") %}
+        <a href="{{ item.url }}">{{ item.name }}</a>
+        {% else %}
         <a href="{{ get_url(path=item.url) }}"{% if current_path and current_path is starting_with(pat=item.url) %} aria-current="page"{% endif %}>{{ item.name }}</a>
+        {% endif %}
         {% endfor %}
         {% if config.extra.repo_public %}
         <a href="{{ config.extra.repo_url }}">GitHub</a>

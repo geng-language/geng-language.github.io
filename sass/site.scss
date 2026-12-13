@@ -181,6 +181,7 @@ a { color: var(--accent); }
 .site-nav {
   display: flex;
   gap: 1.25rem;
+  white-space: nowrap;
   a {
     color: var(--header-muted);
     text-decoration: none;
@@ -383,6 +384,8 @@ a { color: var(--accent); }
 @media (max-width: 64rem) {
   .docs-layout { grid-template-columns: 12rem minmax(0, 1fr); }
   .toc { display: none; }
+  /* Four links and the switch need the tagline's room. */
+  .brand-tagline { display: none; }
 }
 
 @media (max-width: 44rem) {
@@ -392,6 +395,11 @@ a { color: var(--accent); }
   /* No room for the tagline beside the nav on phones. */
   .brand-tagline { display: none; }
   .nav-soon { display: none; }
+}
+
+@media (max-width: 24rem) {
+  /* The smallest phones: the four links and the switch still on one line. */
+  .site-nav { gap: 0.5rem; font-size: 0.85rem; }
 }
 
 /* Prose */

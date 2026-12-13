@@ -80,9 +80,10 @@ modules is enough. It holds:
   and write Geng source
 
 Other packages, such as `explore`, have versions of their own and are
-listed in a manifest like any dependency. `geng doc` shows the
-documentation of any standard module or name: `geng doc Array.map`, or
-`geng doc --search WORD` to find one.
+listed in a manifest like any dependency. Its documentation is on the web
+at [packages.geng-lang.org](https://packages.geng-lang.org/), one set per
+toolchain version, and `geng doc` shows any standard module or name in the
+terminal: `geng doc Array.map`, or `geng doc --search WORD` to find one.
 
 ## What may change
 

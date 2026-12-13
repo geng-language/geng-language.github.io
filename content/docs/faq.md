@@ -171,10 +171,14 @@ Not yet.
 
 ### Where is the standard library documentation?
 
-In the terminal. The standard library (`core`, `node`, `browser`, `beam`,
+On the web at [packages.geng-lang.org](https://packages.geng-lang.org/),
+with search over every package, module and name, and in the terminal.
+The standard library (`core`, `node`, `browser`, `beam`,
 `os`, `web-streams`, `url`, `crypto`, `log`, `protobuf`, `toml`, `civil-time`,
 `test`, `compiler-common`, `format` and `compiler-node`) ships with the
 toolchain, and `geng doc` shows any of its modules or names:
 `geng doc Array.map`, `geng doc Dict`, or `geng doc --search WORD` to find
-one. See
+one. The web pages leave out `compiler-common`, `format` and
+`compiler-node`, the packages for programs that read and write Geng
+source; `geng doc` shows those too. See
 [Status and roadmap](@/docs/status.md#standard-library).
