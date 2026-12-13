@@ -253,6 +253,15 @@ page's CSS `scroll-behavior`, so there is no `slideViewport`. Where `focus`
 scrolls differs between browsers, so `focusWithoutScrolling` followed by
 `scrollIntoView` is there for the same scroll in every one.
 
+There is no `Browser.application` and no `Navigation.Key`. A program is
+always an `element` in a node of its own, and `Browser.Navigation.onChange`
+takes over the page's links, all of them or those under a path, with the
+browser's Navigation API. The browser decides what a navigation is, so a link
+with no `href`, a download, a Ctrl-click and `target="_blank"` do what they
+always do. `pushUrl` takes a path, a query or a whole URL, and its change
+comes back through `onChange`, as a link's does. Back and Forward put the
+scroll position back once the view is drawn.
+
 ## Interop
 
 Gren's kernel JavaScript and its ports are replaced by typed `@extern`
