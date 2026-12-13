@@ -249,7 +249,9 @@ A command starts after the view of the model it came with is drawn, so
 `Process.sleep` and no wait for an animation frame. `focus` also fails with
 `NotFocusable` when the element does not take the focus, such as a disabled
 button, where Elm and Gren answer as if it had. Smooth scrolling is the
-page's CSS `scroll-behavior`, so there is no `slideViewport`.
+page's CSS `scroll-behavior`, so there is no `slideViewport`. Where `focus`
+scrolls differs between browsers, so `focusWithoutScrolling` followed by
+`scrollIntoView` is there for the same scroll in every one.
 
 ## Interop
 
