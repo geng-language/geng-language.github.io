@@ -244,6 +244,13 @@ starts or stops listeners. There is no `Sub`: a listener, such as one from
 `Browser.Events`, is a task that registers on the program's `Source`, and the
 program keeps it in its model until it removes it.
 
+A command starts after the view of the model it came with is drawn, so
+`Browser.Dom.focus` finds an element that the same `update` added, with no
+`Process.sleep` and no wait for an animation frame. `focus` also fails with
+`NotFocusable` when the element does not take the focus, such as a disabled
+button, where Elm and Gren answer as if it had. Smooth scrolling is the
+page's CSS `scroll-behavior`, so there is no `slideViewport`.
+
 ## Interop
 
 Gren's kernel JavaScript and its ports are replaced by typed `@extern`
