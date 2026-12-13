@@ -73,7 +73,7 @@ modules is enough. It holds:
 
 - `core`
 - the platforms: `node`, `browser`, `beam` and `os`
-- `stream`, `url`, `crypto`, `log` and `protobuf`
+- `web-streams`, `url`, `crypto`, `log` and `protobuf`
 - `toml` and `civil-time`
 - `test`, with a test runner for each platform
 - `compiler-common`, `format` and `compiler-node`, for programs that read

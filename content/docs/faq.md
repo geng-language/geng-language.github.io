@@ -172,7 +172,7 @@ Not yet.
 ### Where is the standard library documentation?
 
 In the terminal. The standard library (`core`, `node`, `browser`, `beam`,
-`os`, `stream`, `url`, `crypto`, `log`, `protobuf`, `toml`, `civil-time`,
+`os`, `web-streams`, `url`, `crypto`, `log`, `protobuf`, `toml`, `civil-time`,
 `test`, `compiler-common`, `format` and `compiler-node`) ships with the
 toolchain, and `geng doc` shows any of its modules or names:
 `geng doc Array.map`, `geng doc Dict`, or `geng doc --search WORD` to find
