@@ -30,7 +30,7 @@ point `[sources]` at a checkout of Geng's repository, where the package is
 
 ```toml
 [sources]
-"github.com/geng-language/simulation" = { path = "../geng-lang/packages/simulation" }
+"github.com/geng-language/simulation" = { path = "../geng-lang/internal/simulation" }
 ```
 
 ## A first simulation: a lost update
