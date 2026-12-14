@@ -30,11 +30,11 @@ to the `geng.toml` of the project that holds your tests:
 
 Nothing is published yet (see [Status](@/docs/status.md)). Until it is,
 point `[sources]` at a checkout of Geng's repository, where the package is
-`packages/explore`:
+`vendor/geng-language/explore`:
 
 ```toml
 [sources]
-"github.com/geng-language/explore" = { path = "../geng-lang/packages/explore" }
+"github.com/geng-language/explore" = { path = "../geng-lang/vendor/geng-language/explore" }
 ```
 
 ## A first machine: the last seat
