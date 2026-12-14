@@ -47,7 +47,7 @@ An application:
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "node"
 
 [dependencies]
@@ -62,7 +62,7 @@ name = "github.com/you/project-core"
 version = "0.1.0"
 summary = "The rules of the game, with no effects."
 license = "ISC"
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 
 [platform]
 runtime = "any"

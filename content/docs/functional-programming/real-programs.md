@@ -245,7 +245,7 @@ is the manifest, `geng.toml`, which says the program runs on Node.js:
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "node"
 
 [dependencies]

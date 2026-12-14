@@ -21,7 +21,7 @@ manifest, which says which runtime the program is built for:
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "node"
 source-directories = ["src"]
 
@@ -61,7 +61,7 @@ The same program runs on the Erlang virtual machine. Change the manifest:
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "beam"
 target = "beam"
 ```
@@ -75,7 +75,7 @@ To build a Linux executable, change the manifest again:
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "os"
 target = "native"
 ```

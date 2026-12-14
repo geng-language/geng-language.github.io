@@ -58,7 +58,7 @@ package with `runtime = "any"` works everywhere.
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "node"
 ```
 
@@ -73,7 +73,7 @@ of it runs, with an error that says so.
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "beam"
 target = "beam"
 ```
@@ -91,7 +91,7 @@ names, timers and supervision trees.
 
 ```toml
 [application]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 runtime = "os"
 target = "native"
 ```

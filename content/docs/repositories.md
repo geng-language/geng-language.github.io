@@ -154,7 +154,7 @@ game-repo/
 ```toml
 [workspace]
 members = ["core", "web", "game"]
-geng = "0.6.0 <= v"
+geng = "0.1.0 <= v"
 
 [sources]   # only what lives outside the repository
 "github.com/someone/i18n" = { path = "../i18n" }
