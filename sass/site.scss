@@ -139,7 +139,16 @@ a { color: var(--accent); }
 
 /* Header and footer */
 
+:root { --header-h: 3.5rem; }
+
+/* The header stays at the top of the window; a jump to an anchor stops
+   below it rather than under it. */
+html { scroll-padding-top: calc(var(--header-h) + 1rem); }
+
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--header-bg);
   color: var(--header-fg);
   border-bottom: 1px solid var(--border);
@@ -148,7 +157,7 @@ a { color: var(--accent); }
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    height: 3.5rem;
+    height: var(--header-h);
   }
 }
 
@@ -418,12 +427,11 @@ a { color: var(--accent); }
 
 .sidebar, .toc {
   position: sticky;
-  top: 1rem;
+  top: calc(var(--header-h) + 1rem);
   align-self: start;
   /* A column longer than the window scrolls on its own, so its end can be
-     reached without scrolling to the end of a long page. Once it is at
-     either end the wheel moves the page, as usual. */
-  max-height: calc(100vh - 2rem);
+     reached without scrolling to the end of a long page. */
+  max-height: calc(100vh - var(--header-h) - 2rem);
   overflow-y: auto;
   font-size: 0.9rem;
   ul { list-style: none; margin: 0; padding: 0; }
