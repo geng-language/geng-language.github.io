@@ -23,3 +23,25 @@
     {% endfor %}
   </ul>
 </nav>
+<script>
+  // Each link loads a new page, which would show the sidebar from its top
+  // again. Keep where it was scrolled to, and make sure the current page's
+  // link is in view (it may not be, after the pager or a link in the text).
+  (function () {
+    var nav = document.currentScript.previousElementSibling;
+    var key = "sidebar-scroll:{{ nav_section.path }}";
+    try {
+      var saved = sessionStorage.getItem(key);
+      if (saved !== null) nav.scrollTop = Number(saved);
+      addEventListener("pagehide", function () {
+        sessionStorage.setItem(key, String(nav.scrollTop));
+      });
+    } catch (e) {}
+    var current = nav.querySelector('[aria-current="page"]');
+    if (current) {
+      var box = nav.getBoundingClientRect(), link = current.getBoundingClientRect();
+      if (link.top < box.top) nav.scrollTop -= box.top - link.top;
+      else if (link.bottom > box.bottom) nav.scrollTop += link.bottom - box.bottom;
+    }
+  })();
+</script>
