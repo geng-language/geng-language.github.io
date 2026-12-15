@@ -117,22 +117,25 @@ One program, the same behavior on every target.
 
 <div class="apps">
 <div class="app">
-<a href="https://github.com/gilramir/puritty"><img src="/apps/puritty.webp" alt="puritty showing file names, a table and git commit messages in Korean, Japanese, Chinese and Thai, with every column lined up" width="640" height="400" loading="lazy"></a>
-<h3><a href="https://github.com/gilramir/puritty">puritty</a></h3>
+<a href="https://gilramir.github.io/puritty/"><img src="/apps/puritty.webp" alt="puritty showing file names, a table and git commit messages in Korean, Japanese, Chinese and Thai, with every column lined up" width="640" height="400" loading="lazy"></a>
+<h3><a href="https://gilramir.github.io/puritty/">puritty</a></h3>
 <p class="app-target">Native · Linux and Windows</p>
 <p>A terminal emulator that gets Korean, Chinese, Japanese and Thai right, and on Linux stays fast over <code>ssh -X</code>.</p>
+<p class="app-links"><a href="https://gilramir.github.io/puritty/">Home page</a> · <a href="https://github.com/gilramir/puritty">Source</a></p>
 </div>
 <div class="app">
-<a href="https://github.com/gilramir/story-point-saloon"><img src="/apps/saloon.webp" alt="Story Point Saloon: cards dealt face down on a saloon's felt table while the last engineer picks one" width="640" height="400" loading="lazy"></a>
-<h3><a href="https://github.com/gilramir/story-point-saloon">Story Point Saloon</a></h3>
+<a href="https://saloon.hangil.app/"><img src="/apps/saloon.webp" alt="Story Point Saloon: cards dealt face down on a saloon's felt table while the last engineer picks one" width="640" height="400" loading="lazy"></a>
+<h3><a href="https://saloon.hangil.app/">Story Point Saloon</a></h3>
 <p class="app-target">BEAM server · JavaScript page</p>
-<p>Live story-point estimation for a team. One set of rules, compiled for both server and page. <a href="https://saloon.hangil.app/">Try it</a></p>
+<p>Live story-point estimation for a team. One set of rules, compiled for both server and page.</p>
+<p class="app-links"><a href="https://saloon.hangil.app/">Try it</a> · <a href="https://github.com/gilramir/story-point-saloon">Source</a></p>
 </div>
 <div class="app">
-<a href="https://github.com/gilramir/ohnotype"><img src="/apps/ohnotype.webp" alt="Oh No! Type!'s title screen, with a choice of English, Korean, Thai, Japanese and Chinese" width="640" height="400" loading="lazy"></a>
-<h3><a href="https://github.com/gilramir/ohnotype">Oh No! Type!</a></h3>
+<a href="https://ohnotype.hangil.app/"><img src="/apps/ohnotype.webp" alt="Oh No! Type!'s title screen, with a choice of English, Korean, Thai, Japanese and Chinese" width="640" height="400" loading="lazy"></a>
+<h3><a href="https://ohnotype.hangil.app/">Oh No! Type!</a></h3>
 <p class="app-target">JavaScript · browser</p>
 <p>A touch-typing game for many languages and keyboards, as a static site with no server.</p>
+<p class="app-links"><a href="https://ohnotype.hangil.app/">Play it</a> · <a href="https://github.com/gilramir/ohnotype">Source</a></p>
 </div>
 </div>
 
