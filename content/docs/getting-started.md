@@ -69,7 +69,9 @@ target = "beam"
 ```
 
 and run `geng run Main` again. On the BEAM, `geng make` builds an OTP
-application and an escript.
+application and an escript. `geng init --platform=beam` starts a project this
+way, and gives it the `name`, the directory's, and `version = "0.1.0"` that
+`geng release` needs to build an OTP release.
 
 ## Running natively
 
