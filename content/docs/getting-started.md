@@ -16,8 +16,9 @@ Not yet available.
 ## Your first program
 
 A Geng application is a directory with a `geng.toml` file and a `src/`
-directory. In an empty directory, `geng init --platform=node` writes the
-manifest, which says which runtime the program is built for:
+directory. In an empty directory, `geng init --platform=node` writes both,
+and a program to start from. The manifest says which runtime the program is
+built for:
 
 ```toml
 [application]
@@ -28,10 +29,11 @@ source-directories = ["src"]
 [dependencies]
 ```
 
-`geng init` with no flag starts a browser application, and `--package`
-starts a package instead.
+`geng init` with no flag starts a browser application; `--platform=os`
+starts a native program, `--platform=beam` one for the BEAM, and `--package`
+a package instead.
 
-Create `src/Main.geng`:
+The program it writes is `src/Main.geng`:
 
 ```geng
 module Main exposing (main)
@@ -42,7 +44,7 @@ import Task exposing (Task)
 
 main : Task Never {}
 main =
-    Console.write "Hello, world!\n"
+    Console.write "Hello from Geng\n"
 ```
 
 Then build and run it:
