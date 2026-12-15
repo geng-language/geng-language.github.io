@@ -119,8 +119,8 @@ One program, the same behavior on every target.
 <div class="app">
 <a href="https://github.com/gilramir/puritty"><img src="/apps/puritty.webp" alt="puritty showing file names, a table and git commit messages in Korean, Japanese, Chinese and Thai, with every column lined up" width="640" height="400" loading="lazy"></a>
 <h3><a href="https://github.com/gilramir/puritty">puritty</a></h3>
-<p class="app-target">Native · Linux</p>
-<p>A terminal emulator that stays fast over <code>ssh -X</code> and gets Korean, Chinese, Japanese and Thai right.</p>
+<p class="app-target">Native · Linux and Windows</p>
+<p>A terminal emulator that gets Korean, Chinese, Japanese and Thai right, and on Linux stays fast over <code>ssh -X</code>.</p>
 </div>
 <div class="app">
 <a href="https://github.com/gilramir/story-point-saloon"><img src="/apps/saloon.webp" alt="Story Point Saloon: cards dealt face down on a saloon's felt table while the last engineer picks one" width="640" height="400" loading="lazy"></a>
