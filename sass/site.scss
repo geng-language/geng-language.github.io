@@ -421,10 +421,10 @@ a { color: var(--accent); }
   top: 1rem;
   align-self: start;
   /* A column longer than the window scrolls on its own, so its end can be
-     reached without scrolling to the end of a long page. */
+     reached without scrolling to the end of a long page. Once it is at
+     either end the wheel moves the page, as usual. */
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
-  overscroll-behavior: contain;
   font-size: 0.9rem;
   ul { list-style: none; margin: 0; padding: 0; }
   li { margin: 0.25rem 0; }
