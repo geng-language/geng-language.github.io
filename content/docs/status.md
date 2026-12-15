@@ -39,7 +39,7 @@ library, command names and options may still change.
 | `geng fmt` | Built |
 | `geng test` | Built, on every target |
 | [`geng report proofs`](@/docs/proofs-report.md): what the compiler proved, and every fallback that can run | Built |
-| [`geng simulate`](@/docs/simulation.md): a whole program on a simulated clock, file system and child processes | Built, on JavaScript, as the separate package `github.com/geng-language/simulation` |
+| [`geng simulate`](@/docs/simulation.md): a whole program on a simulated clock, file system and child processes | Built, on JavaScript, as the standard package `simulation` |
 | `geng doc` and `geng help`: documentation and a guide in the terminal | Built |
 | [Workspaces](@/docs/repositories.md): several packages and programs in one repository | Built |
 | [`Geng.Explore`](@/docs/explore.md): every order of a state machine's steps, in a test | Built, as the separate package `github.com/geng-language/explore` |

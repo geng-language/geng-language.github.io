@@ -16,22 +16,10 @@ list of them, which replays it.
 
 ## Adding it
 
-Simulations live in the package `github.com/geng-language/simulation`. Add
-it to the `geng.toml` of the project that holds them:
-
-```toml
-[dependencies]
-"github.com/geng-language/simulation" = "0.1.0 <= v < 0.2.0"
-```
-
-Nothing is published yet (see [Status](@/docs/status.md)). Until it is,
-point `[sources]` at a checkout of Geng's repository, where the package is
-`packages/simulation`:
-
-```toml
-[sources]
-"github.com/geng-language/simulation" = { path = "../geng-lang/internal/simulation" }
-```
+Simulations come from the standard package `simulation`, which comes with
+the toolchain. Like every standard package, a project never lists it in its
+`geng.toml`: a module that imports `Simulation` is enough. It runs on
+JavaScript, so the project's runtime is `node`.
 
 ## A first simulation: a lost update
 
