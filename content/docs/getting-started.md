@@ -47,6 +47,27 @@ Distributions package an older Erlang than the BEAM target needs: Ubuntu
 or [asdf](https://github.com/asdf-vm/asdf-erlang), or from
 [Erlang Solutions' packages](https://www.erlang-solutions.com/downloads/).
 
+### Building from source
+
+`geng-0.1.0-src.tar.gz` is the same toolchain as source, and builds with no
+network. Beside what is listed above, it needs GHC 9.10 and cabal 3.12 (from
+[ghcup](https://www.haskell.org/ghcup/)), and the development files of GMP,
+libffi and ncurses:
+
+```sh
+tar -xzf geng-0.1.0-src.tar.gz
+cd geng-0.1.0-src
+./build.sh
+./build.sh install $HOME/.local
+./build.sh check $HOME/.local
+```
+
+`check` builds a small program for Node.js and natively, and runs it. Half
+the compiler is written in Geng, so the tarball carries a built copy of
+that half to start from; the build makes it again twice and refuses the
+result unless the two agree byte for byte. The tarball's `README.md` says
+more.
+
 ## Your first program
 
 A Geng application is a directory with a `geng.toml` file and a `src/`

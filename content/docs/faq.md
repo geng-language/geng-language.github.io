@@ -178,7 +178,5 @@ The standard library (`core`, `node`, `browser`, `beam`,
 `test`, `simulation`, `compiler-common`, `format` and `compiler-node`) ships with the
 toolchain, and `geng doc` shows any of its modules or names:
 `geng doc Array.map`, `geng doc Dict`, or `geng doc --search WORD` to find
-one. The web pages leave out `compiler-common`, `format` and
-`compiler-node`, the packages for programs that read and write Geng
-source; `geng doc` shows those too. See
+one. See
 [Status and roadmap](@/docs/status.md#standard-library).
