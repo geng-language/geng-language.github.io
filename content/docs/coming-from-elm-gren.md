@@ -166,7 +166,8 @@ package, as with all of `Debug`.
 - `Char` is a Unicode codepoint, not a one- or two-unit string.
   `Char.fromCode` returns a `Maybe Char`.
 - Case mapping, whitespace and grapheme clusters come from Geng's own Unicode
-  tables, so they give the same answer on every platform.
+  tables, so they give the same answer on every platform. `Geng.unicodeVersion`
+  names the version, and `Geng.version` the release that built the program.
 - `String.Regex` has left `core`.
 
 ## Programs and effects
