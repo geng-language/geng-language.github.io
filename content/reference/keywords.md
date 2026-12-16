@@ -17,7 +17,7 @@ weight = 20
 | `let`, `in` | local definitions |
 | `meant` | a fallback that runs by design, with the reason why |
 | `as` (in patterns) | naming a whole value while destructuring it |
-| `class`, `instance`, `where` | declaring classes and instances (first-party packages only, for now) |
+| `class`, `instance`, `where` | declaring classes and instances (standard packages only, for now) |
 | `where` (in a type) | a [refinement](@/docs/intro-to-refinement-types.md): `(n : Int where n > 0)` |
 | `taken` (in a type) | an argument the function [uses up](@/docs/builders.md): `(taken b : Builder a)` |
 
@@ -212,8 +212,8 @@ class Eq a where
 member : Eq a => a -> Array a -> Bool
 ```
 
-For now, only Geng's own first-party packages can declare classes and
-instances; opening both to everyone is planned. Application code uses the
+For now, only the standard packages that ship with the toolchain can
+declare classes and instances; opening this to all code may come later. Application code uses the
 classes `core` provides: `Eq`, `Ord`, `Inspect`, `Num`, `Integral`,
 `Fractional`, `Bits` and `Appendable`, and `Inbound`, `Outbound` and
 `Migrate` for values that cross to Erlang or outlive an upgrade on the BEAM
@@ -296,7 +296,7 @@ anywhere else is a compile error.
 signature, `(taken b : Builder a)`. It is only special there, so `taken` can
 still be used as an ordinary name.
 
-## Words that are no longer keywords
+## Elm and Gren keywords that Geng does not have
 
 - `case` and `of` are Elm's; Geng uses `when` and `is`.
 - `port` is an ordinary name. `port module` and `effect module` are refused,

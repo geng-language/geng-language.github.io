@@ -29,6 +29,7 @@ One program does everything:
 | `geng help <topic>` | print a page of the built-in guide; `geng help --llm` is what a language model should read first |
 | `geng init` | create a project |
 | `geng paths` | print the paths the compiler uses: its backend, its cache and the project |
+| `geng cache clean` | empty the compiler's cache; a build also removes what has not been used for 30 days |
 | `geng package ...` | install, uninstall and list outdated dependencies; validate a package; compare two versions' interfaces (`diff`) and choose the next version number (`bump`) |
 
 Every command takes `--help`. A command `geng` does not know is answered with
@@ -51,7 +52,7 @@ geng = "0.1.0 <= v"
 runtime = "node"
 
 [dependencies]
-"github.com/geng-language/argparse" = "3.0.0 <= v < 4.0.0"
+"github.com/geng-language/argparse" = "0.1.0 <= v < 0.2.0"
 ```
 
 A package:

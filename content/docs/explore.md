@@ -25,16 +25,7 @@ to the `geng.toml` of the project that holds your tests:
 
 ```toml
 [dependencies]
-"github.com/geng-language/explore" = "0.2.0 <= v < 0.3.0"
-```
-
-Nothing is published yet (see [Status](@/docs/status.md)). Until it is,
-point `[sources]` at a checkout of Geng's repository, where the package is
-`vendor/geng-language/explore`:
-
-```toml
-[sources]
-"github.com/geng-language/explore" = { path = "../geng-lang/vendor/geng-language/explore" }
+"github.com/geng-language/explore" = "0.1.0 <= v < 0.2.0"
 ```
 
 ## A first machine: the last seat
@@ -346,10 +337,10 @@ that decides what can happen next, and nothing that does not.
 - **Leave nothing out that matters.** If two states that can behave
   differently share a key, the second is never explored, and a bug that
   only it leads to is missed. This is the one mistake that makes the search
-  pass when it should fail. It happened while this page was being written:
-  the retry example below gained a `gaveUp` field that was not added to the
-  key, so the state after the request was dropped looked like the start
-  state, was never examined, and a test that should have failed passed.
+  pass when it should fail. If the retry example below kept its `gaveUp`
+  field out of the key, the state after the request was dropped would look
+  like the start state, would never be examined, and a test that should
+  fail would pass.
 
 ## Something good happens: `eventually`
 
@@ -529,7 +520,7 @@ written in TLA+.
 - **The logic is a pure step function, or can be made one.** A request
   handler over a server's state, as `Booking` is above, a protocol's state
   machine, a component's modes. puritty's saved-window files and the
-  Story-Point Saloon's room are explored this way.
+  Story Point Saloon's room are explored this way.
 - **You want the check to follow the code.** It is a test. When the code
   changes, the next `geng test` checks the new code, and nothing has to be
   kept in step by hand.
@@ -546,7 +537,7 @@ written in TLA+.
 - **The steps are spread across processes and effects.** `Geng.Explore`
   needs one step function that holds every actor's state. A server whose
   handlers do their work in `Task`s, send messages to each other, or are
-  restarted by a supervisor is not one function. The Story-Point Saloon's
+  restarted by a supervisor is not one function. The Story Point Saloon's
   server is such a system, and a TLA+ model of its pages, rooms and
   supervisor (223 lines) found three faults: two pages creating rooms at
   once could both pass the limit on rooms, a room never ended when the page

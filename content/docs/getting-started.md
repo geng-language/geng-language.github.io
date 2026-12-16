@@ -5,13 +5,47 @@ weight = 10
 +++
 
 > [!NOTE]
-> Geng has not been released, and there is no installer yet. This page
-> shows what a first program looks like with the compiler as it stands.
-> See [Status and roadmap](@/docs/status.md).
+> Geng 0.1.0, the first release, is not out yet. This page describes it as
+> it will ship. See [Status and roadmap](@/docs/status.md).
 
 ## Installation
 
-Not yet available.
+Geng is a binary tarball for Linux on x86-64,
+`geng-0.1.0-linux-x64.tar.xz`. Unpack it anywhere and put its `bin/` on
+your `PATH`:
+
+```sh
+tar -xJf geng-0.1.0-linux-x64.tar.xz
+export PATH="$PWD/geng-0.1.0/bin:$PATH"
+geng --help
+```
+
+It runs on Ubuntu 24.04 and on RHEL or AlmaLinux 8 and 9, which are tested,
+and on other distributions with glibc 2.28 or later.
+
+### What else you need
+
+The tarball holds the compiler and the standard library. It does not hold
+Node.js, a C compiler or Erlang: which of those you need depends on what
+you build.
+
+| To build | You need |
+|---|---|
+| anything: the compiler itself runs on Node.js | **Node.js 22 or later** |
+| programs for Node.js or the browser | nothing more |
+| native programs for Linux | **a C compiler**: the first of `clang`, `gcc` and `cc` on your `PATH`, or the one the `GENG_CC` environment variable names. clang is the default, and gcc is tested too. |
+| native programs for Windows | **mingw-w64's clang**, `x86_64-w64-mingw32-clang`, and its runtime for the UCRT; the build runs on Linux |
+| programs for the BEAM | **Erlang/OTP 27, version 27.3.4.3 or later** |
+
+On Ubuntu or Debian, `apt install clang` (or `gcc`) gives you a C
+compiler; on RHEL, AlmaLinux or Fedora, `dnf install clang` (or `gcc`).
+Node.js 22 is at [nodejs.org](https://nodejs.org/), or from your
+distribution if it is new enough.
+
+Distributions package an older Erlang than the BEAM target needs: Ubuntu
+24.04 has OTP 25. Install OTP 27 with [kerl](https://github.com/kerl/kerl)
+or [asdf](https://github.com/asdf-vm/asdf-erlang), or from
+[Erlang Solutions' packages](https://www.erlang-solutions.com/downloads/).
 
 ## Your first program
 
@@ -84,8 +118,7 @@ runtime = "os"
 target = "native"
 ```
 
-This needs a C compiler: clang on your `PATH`, or the one the `GENG_CC`
-environment variable names. `geng run Main` builds the executable and runs
+This needs a C compiler, as [above](#what-else-you-need). `geng run Main` builds the executable and runs
 it, and `geng make Main` builds it with optimizations on.
 
 ## Next steps

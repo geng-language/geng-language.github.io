@@ -153,7 +153,8 @@ cxx-flags = ["-std=c++20"]
 ### C++
 
 A file under `src/Ext/` ending in `.cpp`, `.cc` or `.cxx` is C++. The build
-compiles it with `clang++`, or the compiler `GENG_CXX` names, as C++17
+compiles it with the C++ compiler of the C compiler's family (`clang++`,
+`g++` or `c++`), or the one `GENG_CXX` names, as C++17
 unless `cxx-flags` says otherwise, and links the program with the C++
 compiler. `geng.h` and `geng_rows.h` are C++ as well as C, so a C++ row
 reads and makes records, strings and arrays as C does:

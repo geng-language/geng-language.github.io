@@ -280,8 +280,7 @@ function that reads the data gets them for free.
 in Geng, keeps its screen this way: one buffer of cells whose length the
 screen's rule ties to its rows, columns and scrollback, so every read of a
 screen row is proved in range, through the terminal's state and the
-alternate screen kept in a `Maybe`. The [home page](@/_index.md) shows a
-cut-down version.
+alternate screen kept in a `Maybe`.
 
 A record alias with a rule is a type of its own. A record becomes a `Keys`
 only where it is built as one, so a record of the same shape written out,

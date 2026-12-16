@@ -16,7 +16,7 @@ first-party package you can depend on.
 Two large applications are written in Geng and published: the
 [puritty](https://github.com/gilramir/puritty) terminal emulator, a native
 program, and the
-[Story-Point Saloon](https://github.com/gilramir/story-point-saloon), a web
+[Story Point Saloon](https://github.com/gilramir/story-point-saloon), a web
 application with its server on the BEAM and its front end in the browser.
 The first release, 0.1.0, will be an alpha. Being an alpha, its standard
 library, command names and options may still change.
@@ -54,11 +54,10 @@ few places where they differ are recorded with their reasons.
 
 ## Roadmap
 
-1. **0.1.0**, next. The compiler and the standard library are versioned
-   0.1.0 and move into one repository, `geng-language/geng`, with a binary
-   tarball for Linux on x86-64. puritty and the Story-Point Saloon then
-   build with the released compiler, and each target gets release notes.
-   From then on, Geng does not follow Gren's releases.
+1. **0.1.0**, next: the compiler and the standard library, as a binary
+   tarball for Linux on x86-64, from `geng-language/geng`. See
+   [Getting started](@/docs/getting-started.md#installation) for what a
+   machine needs beside it.
 2. **0.2**, planned: structured concurrency, one application built for
    several runtimes, and a full review of the `geng` command's names and
    options.
@@ -75,7 +74,8 @@ modules is enough. It holds:
 - the platforms: `node`, `browser`, `beam` and `os`
 - `web-streams`, `url`, `crypto`, `log` and `protobuf`
 - `toml` and `civil-time`
-- `test`, with a test runner for each platform
+- `test`, with a test runner for each platform, and `simulation`, for
+  `geng simulate`
 - `compiler-common`, `format` and `compiler-node`, for programs that read
   and write Geng source
 

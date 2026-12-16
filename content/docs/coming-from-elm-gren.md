@@ -39,7 +39,7 @@ fork.
 
 Everything else is Gren's syntax. The additions:
 
-- **`class` and `instance`** declarations. For now only first-party packages
+- **`class` and `instance`** declarations. For now only the standard packages
   may write them.
 - **Constraints**: `Eq a =>`, `Num a =>` and so on, in type signatures.
 - **Attributes**: `@derive`, `@extern`, `@externPure`, `@capability`,

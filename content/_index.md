@@ -100,8 +100,8 @@ One program, the same behavior on every target.
 <td><strong>Native</strong></td>
 <td><strong>Erlang BEAM</strong></td>
 <td><strong>JavaScript</strong></td>
-<td class="soon"><strong>WebAssembly</strong><span class="soon-badge">Coming soon</span></td>
-<td class="soon"><strong>JVM</strong><span class="soon-badge">Coming soon</span></td>
+<td class="soon"><strong>WebAssembly</strong><span class="soon-badge">Planned</span></td>
+<td class="soon"><strong>JVM</strong><span class="soon-badge">Planned</span></td>
 </tr>
 <tr>
 <td>for speed</td>

@@ -4,10 +4,6 @@ description = "Applications, packages, tests and geng.toml files: how to lay out
 weight = 15
 +++
 
-> [!NOTE]
-> Geng has not been released. This page describes the compiler as it
-> stands.
-
 This page is about how to lay out a repository's directories and
 `geng.toml` files.
 
@@ -195,7 +191,7 @@ the same whichever member you build. So if `core` asks for a library at
 
 | where | what |
 |---|---|
-| in a member's directory | `geng make`, `run`, `test`, `checks` and `fmt` act on that member |
+| in a member's directory | `geng make`, `run`, `test`, `report proofs` and `fmt` act on that member |
 | anywhere in the workspace, with `--member=game` | the command acts on `game` |
 | at the root: `geng test`, `geng report proofs`, `geng fmt` | every member in turn, each under a line `-- core`, failing if any fails; a member with no tests says `no tests` |
 | at the root: `geng make` or `geng run` | asks you to name a member |
@@ -236,14 +232,13 @@ Then the repository builds wherever it is checked out.
 `github.com/you/game-repo/core` fetches the repository, and `core` takes
 its `geng` from the root manifest there. The workspace's `[sources]` and
 lock are ignored, as any dependency's are, so that build chooses its own
-versions. Publishing a package from a directory of a repository is not
-finished yet: `geng package validate` and `bump` look for a tag `v0.1.0`
-where such a package's tag is `core/v0.1.0`.
+versions. `geng package validate` and `bump` do not yet handle a package in
+a directory of a repository: they look for a tag `v0.1.0` where such a
+package's tag is `core/v0.1.0`.
 
 ## Without a workspace
 
-A repository with no root manifest still works, as it did before
-workspaces. Each application then lists every package it reaches, with a
+A repository with no root manifest works too. Each application then lists every package it reaches, with a
 path, since a package's own `[sources]` is not read when it is a
 dependency. Each application has its own lock and `.geng/`, so a package
 shared by three applications is resolved three times, and may come out at

@@ -193,10 +193,11 @@ child may fail to start. `Simulation.noMoreFaults` ends the faults part way
 through a run, so the task can go on to check that what a fault broke does
 not break what comes after.
 
-This is how Geng's own compiler found a bug. A build that failed while
-writing `geng.lock` left the lock empty, and every later build refused to
-read it. One fault was enough to find it. The lock is now written to a copy
-and renamed into place, and the same simulation passes over 158,000 runs.
+Geng's own compiler is tested this way. A simulation of a build that fails
+while writing `geng.lock` found, with one fault, that the lock was left
+empty and every later build refused to read it. The lock is written to a
+copy and renamed into place, and the same simulation passes over 158,000
+runs.
 
 ## Simulating a real program
 
