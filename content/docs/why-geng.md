@@ -241,7 +241,7 @@ simulated fault found a build that left its lock file empty.
 
 For a design that spans several programs, a TLA+ model is still the right
 tool. Our model of the
-[Story-Point Saloon](https://github.com/gilramir/story-point-saloon)'s server
+[Story Point Saloon](https://github.com/gilramir/story-point-saloon)'s server
 found three faults. Explore and simulate check the code itself, which a model
 can drift away from. On the BEAM target, `--debug-info` lets
 [Concuerror](https://concuerror.com/) explore the compiled program.
@@ -307,7 +307,7 @@ back on a default instead of failing, and the input that makes it. You read
 those rows instead of every line. An LLM can work through the same list:
 turn a reachable fallback into a rule the compiler checks, build again, and
 watch the row move to *never runs*.
-[Case study: puritty's checks, round by round](@/docs/proofs-report.md)
+[Case study: puritty's proofs](@/docs/proofs-report.md)
 follows a terminal emulator, written largely by an LLM, through nine rounds
 of that.
 
@@ -331,8 +331,8 @@ One program, the same behavior on every target.
 <td><strong>Native</strong></td>
 <td><strong>Erlang BEAM</strong></td>
 <td><strong>JavaScript</strong></td>
-<td class="soon"><strong>WebAssembly</strong><span class="soon-badge">Coming soon</span></td>
-<td class="soon"><strong>JVM</strong><span class="soon-badge">Coming soon</span></td>
+<td class="soon"><strong>WebAssembly</strong><span class="soon-badge">Planned</span></td>
+<td class="soon"><strong>JVM</strong><span class="soon-badge">Planned</span></td>
 </tr>
 <tr>
 <td>for speed</td>
