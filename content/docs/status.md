@@ -74,8 +74,8 @@ modules is enough. It holds:
 - the platforms: `node`, `browser`, `beam` and `os`
 - `web-streams`, `url`, `crypto`, `log` and `protobuf`
 - `toml` and `civil-time`
-- `argparse`, for a program's command line, with a runner for node and one
-  for native programs
+- `argparse`, for a program's command line, with a runner for node, one
+  for native programs and one for the BEAM
 - `test`, with a test runner for each platform, and `simulation`, for
   `geng simulate`
 - `compiler-common`, `format` and `compiler-node`, for programs that read
