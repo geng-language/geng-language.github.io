@@ -124,6 +124,11 @@ It runs `x86_64-w64-mingw32-clang`, or the compiler `GENG_CC` names. The
 program is linked statically and needs nothing beside it on Windows 10 or
 11. `geng help native` says more.
 
+A native program links the [Boehm-Demers-Weiser garbage
+collector](https://github.com/ivmai/bdwgc), whose licence asks that its notice
+go with every copy. If you give a native program to others, give them
+`lib/geng/LICENSES/Boehm-GC.txt` from your Geng install with it.
+
 ### A native library
 
 With `runtime = "host"` and no `main`, `geng make` builds a shared library
