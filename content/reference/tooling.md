@@ -52,7 +52,7 @@ geng = "0.1.0 <= v"
 runtime = "node"
 
 [dependencies]
-"github.com/geng-language/argparse" = "0.1.0 <= v < 0.2.0"
+"github.com/gilramir/geng-diff" = "0.1.0 <= v < 0.2.0"
 ```
 
 A package:
