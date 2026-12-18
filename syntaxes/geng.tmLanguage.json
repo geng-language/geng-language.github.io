@@ -13,29 +13,63 @@
       "include": "#strings"
     },
     {
-      "include": "#numbers"
+      "include": "#attributes"
+    },
+    {
+      "include": "#declarations"
     },
     {
       "include": "#keywords"
+    },
+    {
+      "include": "#numbers"
     },
     {
       "include": "#constants"
     },
     {
       "include": "#types"
+    },
+    {
+      "include": "#definitions"
+    },
+    {
+      "include": "#operators"
     }
   ],
   "repository": {
     "comments": {
       "patterns": [
         {
-          "name": "comment.line.double-dash.geng",
-          "match": "--.*$"
+          "name": "comment.block.documentation.geng",
+          "begin": "\\{-\\|",
+          "end": "-\\}",
+          "patterns": [
+            {
+              "include": "#blockComment"
+            },
+            {
+              "name": "storage.modifier.attribute.geng",
+              "match": "^@docs\\b"
+            }
+          ]
         },
         {
-          "name": "comment.block.geng",
-          "begin": "\\{-",
-          "end": "-\\}"
+          "include": "#blockComment"
+        },
+        {
+          "name": "comment.line.double-dash.geng",
+          "match": "--.*$"
+        }
+      ]
+    },
+    "blockComment": {
+      "name": "comment.block.geng",
+      "begin": "\\{-",
+      "end": "-\\}",
+      "patterns": [
+        {
+          "include": "#blockComment"
         }
       ]
     },
@@ -48,7 +82,7 @@
           "patterns": [
             {
               "name": "constant.character.escape.geng",
-              "match": "\\\\."
+              "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|.)"
             }
           ]
         },
@@ -59,19 +93,57 @@
           "patterns": [
             {
               "name": "constant.character.escape.geng",
-              "match": "\\\\."
+              "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|.)"
             }
           ]
         },
         {
           "name": "string.quoted.single.geng",
-          "match": "'(\\\\.|[^'])'"
+          "match": "'(\\\\(u\\{[0-9A-Fa-f]+\\}|.)|[^'\\\\])'"
         }
       ]
     },
-    "numbers": {
-      "name": "constant.numeric.geng",
-      "match": "\\b(0x[0-9A-Fa-f]+|[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?)\\b"
+    "attributes": {
+      "name": "storage.modifier.attribute.geng",
+      "match": "^@[a-z][A-Za-z0-9_]*"
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "^(type)\\s+(alias)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.geng"
+            },
+            "2": {
+              "name": "keyword.other.geng"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.geng",
+          "match": "^(class|instance)\\b(?=\\s+[A-Z])"
+        },
+        {
+          "match": "^(infix)\\s+(left|right|non)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.geng"
+            },
+            "2": {
+              "name": "keyword.other.geng"
+            }
+          }
+        },
+        {
+          "match": "\\(\\s*(taken)\\b(?=\\s+[a-z])",
+          "captures": {
+            "1": {
+              "name": "keyword.other.geng"
+            }
+          }
+        }
+      ]
     },
     "keywords": {
       "patterns": [
@@ -81,17 +153,13 @@
         },
         {
           "name": "keyword.other.geng",
-          "match": "\\b(module|exposing|import|as|type|alias|class|instance|where)\\b"
-        },
-        {
-          "name": "storage.modifier.attribute.geng",
-          "match": "@[a-zA-Z]+"
-        },
-        {
-          "name": "keyword.operator.geng",
-          "match": "(\\|>|<\\||>>|<<|\\+\\+|==|/=|<=|>=|&&|\\|\\||//|->|[+\\-*/^<>=|\\\\])"
+          "match": "\\b(module|import|exposing|as|type|where)\\b"
         }
       ]
+    },
+    "numbers": {
+      "name": "constant.numeric.geng",
+      "match": "\\b(0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)\\b"
     },
     "constants": {
       "name": "constant.language.geng",
@@ -99,7 +167,15 @@
     },
     "types": {
       "name": "entity.name.type.geng",
-      "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    "definitions": {
+      "name": "entity.name.function.geng",
+      "match": "^[a-z][A-Za-z0-9_]*(?=\\s*:(?!:))"
+    },
+    "operators": {
+      "name": "keyword.operator.geng",
+      "match": "\\|>|<\\||>>|<<|\\+\\+|==|/=|<=|>=|&&|\\|\\||//|->|\\.\\.|[+\\-*/^<>=|\\\\]"
     }
   }
 }

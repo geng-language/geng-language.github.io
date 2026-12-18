@@ -30,7 +30,7 @@ Or run `devbox shell` and use `zola` directly. When upgrading Zola, update both
 | `content/reference/` | Language reference |
 | `templates/` | Tera templates |
 | `sass/site.scss` | Site styles |
-| `syntaxes/geng.tmLanguage.json` | TextMate grammar for ` ```geng ` code blocks |
+| `syntaxes/geng.tmLanguage.json` | TextMate grammar for ` ```geng ` code blocks: a copy of geng-lang's `tools/textmate/geng.tmLanguage.json`, made by `./sync-grammar.sh` (change it there; `--check` says whether the copy is current) |
 
 Pages in `docs/` and `reference/` are ordered by the `weight` front-matter field.
 
