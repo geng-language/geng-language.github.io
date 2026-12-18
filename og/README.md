@@ -12,5 +12,8 @@ await p.evaluate(() => document.fonts.ready);
 await p.screenshot({ path: 'static/og.png' });
 ```
 
-The proofs-report excerpt in it is puritty's, from geng-lang's
-`bench/proof-report` (PR13), as the home page's is.
+The code in it is the home page's `Player` type, colored as the site's
+`geng-jade-dark` theme colors Geng, in bold Fira Code, whose ligatures draw
+`<=` as `≤`. It replaced an excerpt of the proofs report on 2026-12-18:
+the type says what Geng is to someone who has not read the report. It stays
+readable at 500 pixels wide, the size many chat apps show a preview.
