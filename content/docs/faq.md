@@ -175,7 +175,7 @@ On the web at [packages.geng-lang.org](https://packages.geng-lang.org/),
 with search over every package, module and name, and in the terminal.
 The standard library (`core`, `node`, `browser`, `beam`,
 `os`, `web-streams`, `url`, `crypto`, `log`, `protobuf`, `toml`, `civil-time`,
-`test`, `simulation`, `compiler-common`, `format` and `compiler-node`) ships with the
+`test`, `simulation`, `compiler`, `format` and `compiler-node`) ships with the
 toolchain, and `geng doc` shows any of its modules or names:
 `geng doc Array.map`, `geng doc Dict`, or `geng doc --search WORD` to find
 one. See

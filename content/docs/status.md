@@ -78,7 +78,7 @@ modules is enough. It holds:
   for native programs and one for the BEAM
 - `test`, with a test runner for each platform, and `simulation`, for
   `geng simulate`
-- `compiler-common`, `format` and `compiler-node`, for programs that read
+- `compiler`, `format` and `compiler-node`, for programs that read
   and write Geng source
 
 Other packages, such as `explore`, have versions of their own and are
