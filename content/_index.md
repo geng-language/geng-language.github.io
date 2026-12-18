@@ -18,9 +18,9 @@ even more now that LLMs write much of our code.
 
 ## A rule the compiler holds you to
 
-Put a rule in a type, and every change to a value has to keep it. Here a
-player's health may never pass its maximum. A potion that heals 50 without
-checking doesn't build:
+Put a rule in a type, and every change to a value has to conform to it. Here a
+player's health may never pass its maximum. A potion that heals 50 points without
+checking health doesn't build:
 
 <div class="showcase">
 
@@ -57,7 +57,7 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 
 </div>
 
-<p class="showcase-note">Abridged. Write <code>min p.maxHealth (p.health + 50)</code> and it builds, and every other function can read a <code>Player</code> knowing the rule holds, with no check at run time. <a href="/docs/why-geng/#asserts-checked-at-compile-time">The whole example</a></p>
+<p class="showcase-note">Instead, write <code>min p.maxHealth (p.health + 50)</code> and it builds, and every other function can read a <code>Player</code> knowing the rule holds, with no check at run time. The compiler has checked all paths.<a href="/docs/why-geng/#asserts-checked-at-compile-time">The whole example</a></p>
 
 ## Why Geng
 
@@ -71,12 +71,12 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 <p>Ranges, lengths and indexes go in the types. Check once where data comes in, and the compiler proves it everywhere after.</p>
 </a>
 <a class="pillar" href="/docs/why-geng/#every-order-not-just-the-ones-you-thought-of">
-<h3>Every order, not just yours</h3>
+<h3>Check every order of events</h3>
 <p>Races and crashes between two writes, found by trying every order of events on your real code, not a model of it.</p>
 </a>
 <a class="pillar" href="/docs/why-geng/#a-report-for-you-and-for-your-llm">
 <h3>A review list for LLM code</h3>
-<p><code>geng report proofs</code> lists every fallback that can run, and the input that reaches it. Read those, not every line.</p>
+<p><code>geng report proofs</code> lists every fallback that can run, and the input that reaches it. Review those, not every line.</p>
 </a>
 </div>
 
