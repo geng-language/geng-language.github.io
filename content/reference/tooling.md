@@ -31,7 +31,7 @@ One program does everything:
 | `geng init` | create a project |
 | `geng paths` | print the paths the compiler uses: its backend, its cache and the project |
 | `geng cache clean` | empty the compiler's cache; a build also removes what has not been used for 30 days, or for `GENG_CACHE_KEEP_DAYS` days |
-| `geng package ...` | install, uninstall and list outdated dependencies; validate a package; compare two versions' interfaces (`diff`) and choose the next version number (`bump`) |
+| `geng package ...` | install, uninstall, list outdated and upgrade dependencies; validate a package; compare two versions' interfaces (`diff`) and choose the next version number (`bump`) |
 
 Every command takes `--help`. A command `geng` does not know is answered with
 the ones it may have meant: `geng docs` names `geng doc` and `geng generate docs`.
