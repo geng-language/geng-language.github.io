@@ -54,15 +54,26 @@ few places where they differ are recorded with their reasons.
 
 ## Roadmap
 
-1. **0.1.0**, next: the compiler and the standard library, as a binary
-   tarball for Linux on x86-64, from `geng-language/geng`. See
-   [Getting started](@/docs/getting-started.md#installation) for what a
-   machine needs beside it.
-2. **0.2**, planned: structured concurrency, one application built for
-   several runtimes, and a full review of the `geng` command's names and
-   options.
-3. **WebAssembly**, planned, using WasmGC so the browser owns the heap.
-4. **The JVM**, planned.
+**0.1.0** is next: the compiler and the standard library, as a binary
+tarball for Linux on x86-64, from `geng-language/geng`. See
+[Getting started](@/docs/getting-started.md#installation) for what a
+machine needs beside it.
+
+After that, planned, in no set order:
+
+- **Structured concurrency**, where every concurrent task runs inside a
+  scope that waits for it.
+- **One application built for several runtimes.**
+- **A full review of the `geng` command's** names and options.
+- **`geng coverage`**: what a program's tests ran, joined with
+  `geng report proofs` to show the fallbacks that can run and that no test
+  reaches.
+- **The compiler written in Geng.** Its front end is Geng today, and its
+  backend Haskell.
+- **The toolchain on Windows.** Today it runs on Linux and builds native
+  programs for Windows from there.
+- **WebAssembly**, using WasmGC so the browser owns the heap.
+- **The JVM.**
 
 ## Standard library
 
@@ -91,9 +102,9 @@ terminal: `geng doc Array.map`, or `geng doc --search WORD` to find one.
 
 - **Structured concurrency.** A concurrency package, where every concurrent
   task runs inside a scope that waits for it, is designed but not built.
-  It is planned for 0.2. Until then, `core` has an interim `Process.spawn`.
+  It is on the roadmap. Until then, `core` has an interim `Process.spawn`.
 - **The command-line tool.** A full review of command names and options is
-  planned for 0.2.
+  on the roadmap.
 - **Refinement types.** A record's rule is written on its fields or over the
   whole record, and is a type invariant that goes anywhere a type does; a
   refined type alias cannot take a value as a parameter. Integers of every

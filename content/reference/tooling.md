@@ -6,7 +6,7 @@ weight = 50
 
 > [!NOTE]
 > Command names and options may still change: a full review of them is
-> planned for 0.2.
+> on the [roadmap](@/docs/status.md#roadmap).
 
 ## The `geng` command
 
