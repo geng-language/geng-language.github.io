@@ -69,7 +69,7 @@ geng = "0.1.0 <= v"
 runtime = "node"
 
 [dependencies]
-"github.com/gilramir/geng-diff" = "0.1.0 <= v < 0.2.0"
+"github.com/someone/textdiff" = "0.1.0 <= v < 0.2.0"
 ```
 
 A package:
@@ -109,6 +109,10 @@ live under `src/`.
 - A `[sources]` table can point a package at a local path or another git
   location, for development. How to lay out a repository of several
   packages is in [Arranging a repository](@/docs/repositories.md).
+- How a package's repository is found, how your own
+  `~/.config/geng/config.toml` and `~/.gitconfig` change that, and how to
+  publish a package is in [Where packages come from](@/docs/packages.md),
+  and in `geng help packages`.
 
 ## Formatter
 

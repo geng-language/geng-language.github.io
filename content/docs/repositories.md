@@ -232,9 +232,8 @@ Then the repository builds wherever it is checked out.
 `github.com/you/game-repo/core` fetches the repository, and `core` takes
 its `geng` from the root manifest there. The workspace's `[sources]` and
 lock are ignored, as any dependency's are, so that build chooses its own
-versions. `geng package validate` and `bump` do not yet handle a package in
-a directory of a repository: they look for a tag `v0.1.0` where such a
-package's tag is `core/v0.1.0`.
+versions. Such a package's tags carry its directory, `core/v0.1.0`, and
+[Where packages come from](@/docs/packages.md) says how it is published.
 
 ## Without a workspace
 
