@@ -72,6 +72,7 @@ After that, planned, in no set order:
   backend Haskell.
 - **The toolchain on Windows.** Today it runs on Linux and builds native
   programs for Windows from there.
+- **Native programs for macOS.**
 - **WebAssembly**, using WasmGC so the browser owns the heap.
 - **The JVM.**
 
