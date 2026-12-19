@@ -7,8 +7,8 @@ description = "Correct by construction. Reliable everywhere."
 
 Geng is a small, pure functional language that moves the checks other
 languages make at run time into the compiler. No null, no exception to forget,
-and rules on your data that the compiler proves on every call. That matters
-even more now that LLMs write much of our code.
+and rules on your data that the compiler proves on every call.  Let the LLM
+write the code, but make it work harder, to create compile-time guarantees.
 
 <p class="hero-actions">
 <a class="button primary" href="/docs/getting-started/">Get started</a>
@@ -57,7 +57,7 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 
 </div>
 
-<p class="showcase-note">Instead, write <code>min p.maxHealth (p.health + 50)</code> and it builds, and every other function can read a <code>Player</code> knowing the rule holds, with no check at run time. The compiler has checked all paths.<a href="/docs/why-geng/#asserts-checked-at-compile-time">The whole example</a></p>
+<p class="showcase-note">Instead, write <code>min p.maxHealth (p.health + 50)</code> and it builds, and every other function can read a <code>Player</code> knowing the rule holds, with no check at run time. The compiler has checked all paths. <a href="/docs/why-geng/#asserts-checked-at-compile-time">The whole example</a></p>
 
 ## Why Geng
 
@@ -76,7 +76,7 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 </a>
 <a class="pillar" href="/docs/why-geng/#a-report-for-you-and-for-your-llm">
 <h3>A review list for LLM code</h3>
-<p><code>geng report proofs</code> lists every fallback that can run, and the input that reaches it. Review those, not every line.</p>
+<p><code>geng report proofs</code> lists every fallback that can run, and the input that reaches it. Review those, instead of every line, to check if they're intended.</p>
 </a>
 </div>
 
