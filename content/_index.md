@@ -72,7 +72,7 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 5. *"Write a simulation of the whole program, and fix it until
    `geng simulate` finds no order of events that fails."* ([Simulating a program](@/docs/simulation.md))
 
-Then you review only what the report still lists, not every line.
+Each step ends in a check the compiler runs, so you know when the LLM is really done.
 
 ## Why Geng
 
