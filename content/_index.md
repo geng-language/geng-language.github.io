@@ -7,8 +7,10 @@ description = "Correct by construction. Reliable everywhere."
 
 Geng is a small, pure functional language that moves the checks other
 languages make at run time into the compiler. No null, no exception to forget,
-and rules on your data that the compiler proves on every call.  Let the LLM
-write the code, but make it work harder, to create compile-time guarantees.
+and rules on your data that the compiler proves on every call.  Your LLM can
+write in any programming language, so have it write in a language
+with stronger compiler-time enforcement. After all, if your program isn't
+correct, what's the point?
 
 <p class="hero-actions">
 <a class="button primary" href="/docs/getting-started/">Get started</a>
