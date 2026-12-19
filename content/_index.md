@@ -165,6 +165,6 @@ One program, the same behavior on every target.
 
 ---
 
-Geng is not released yet; see [Status and roadmap](@/docs/status.md).
+Geng 0.1.0, the first release, is out as an alpha: [get it here](https://github.com/geng-language/geng/releases/tag/v0.1.0), and see [Status and roadmap](@/docs/status.md).
 It started as a fork of [Gren](https://gren-lang.org), itself a fork of
 [Elm](https://elm-lang.org), and we thank everyone who built them.

@@ -4,15 +4,12 @@ description = "Install Geng and write your first program."
 weight = 10
 +++
 
-> [!NOTE]
-> Geng 0.1.0, the first release, is not out yet. This page describes it as
-> it will ship. See [Status and roadmap](@/docs/status.md).
-
 ## Installation
 
 Geng is a binary tarball for Linux on x86-64,
-`geng-0.1.0-linux-x64.tar.xz`. Unpack it anywhere and put its `bin/` on
-your `PATH`:
+`geng-0.1.0-linux-x64.tar.xz`, on the
+[0.1.0 release page](https://github.com/geng-language/geng/releases/tag/v0.1.0) with its source and
+`SHA256SUMS`. Unpack it anywhere and put its `bin/` on your `PATH`:
 
 ```sh
 tar -xJf geng-0.1.0-linux-x64.tar.xz

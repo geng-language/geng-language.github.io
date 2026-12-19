@@ -6,20 +6,23 @@ weight = 90
 
 ## Current status
 
-Geng is in development and has not been released. The language design is
-settled. The compiler builds programs for JavaScript, for the Erlang virtual
-machine (the BEAM), and as native executables and shared libraries. The
-compiler runs on Linux on x86-64, and builds native programs for Linux and
-for Windows. Nothing is published yet: there is no installer and no
-first-party package you can depend on.
+Geng's first release,
+[0.1.0](https://github.com/geng-language/geng/releases/tag/v0.1.0), is out: an
+alpha. The language design is settled. The compiler builds programs for
+JavaScript, for the Erlang virtual machine (the BEAM), and as native
+executables and shared libraries. The compiler runs on Linux on x86-64,
+and builds native programs for Linux and for Windows. The release is a
+binary tarball for Linux on x86-64 and the same toolchain as source; there
+is no installer yet.
 
 Two large applications are written in Geng and published: the
 [puritty](https://github.com/gilramir/puritty) terminal emulator, a native
 program, and the
 [Story Point Saloon](https://github.com/gilramir/story-point-saloon), a web
 application with its server on the BEAM and its front end in the browser.
-The first release, 0.1.0, will be an alpha. Being an alpha, its standard
-library, command names and options may still change.
+Being an alpha, 0.1.0's standard library, command names and options may
+still change: until 1.0, a minor release (0.2, 0.3, …) may break programs,
+and its notes list each break with what to change.
 
 ## What works
 
@@ -44,7 +47,7 @@ library, command names and options may still change.
 | [Workspaces](@/docs/repositories.md): several packages and programs in one repository | Built |
 | [`Geng.Explore`](@/docs/explore.md): every order of a state machine's steps, in a test | Built, as the separate package `github.com/geng-language/explore` |
 | `geng generate protobuf` | Built |
-| Package manager (git-based, no registry) | Built; nothing published yet |
+| Package manager (git-based, no registry) | Built; `explore`, `geng-i18next` and `geng-diff` are published at 0.1.0 |
 | REPL | None, by design |
 
 Every backend is checked against the same conformance suite: a set of
@@ -54,10 +57,11 @@ few places where they differ are recorded with their reasons.
 
 ## Roadmap
 
-**0.1.0** is next: the compiler and the standard library, as a binary
-tarball for Linux on x86-64, from `geng-language/geng`. See
-[Getting started](@/docs/getting-started.md#installation) for what a
-machine needs beside it.
+**0.1.0** is released: the compiler and the standard library, as a binary
+tarball for Linux on x86-64, from `geng-language/geng`. Its
+[release notes](https://github.com/geng-language/geng/releases/tag/v0.1.0)
+say what it holds, its known limits and what is planned for 0.2. See [Getting started](@/docs/getting-started.md#installation)
+for what a machine needs beside it.
 
 After that, planned, in no set order:
 

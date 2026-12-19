@@ -350,8 +350,8 @@ See [Platforms and targets](@/docs/platforms.md).
 
 [Get started](@/docs/getting-started.md) ·
 [Standard library documentation](https://packages.geng-lang.org/) ·
-Geng is not released yet; see
-[Status and roadmap](@/docs/status.md).
+Geng 0.1.0, the first release, is out as an
+alpha; see [Status and roadmap](@/docs/status.md).
 
 Geng started as a fork of [Gren](https://gren-lang.org), which is itself a
 fork of [Elm](https://elm-lang.org). We thank everyone who has contributed
