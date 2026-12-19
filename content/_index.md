@@ -59,6 +59,21 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 
 <p class="showcase-note">Instead, write <code>min p.maxHealth (p.health + 50)</code> and it builds, and every other function can read a <code>Player</code> knowing the rule holds, with no check at run time. The compiler has checked all paths. <a href="/docs/why-geng/#asserts-checked-at-compile-time">The whole example</a></p>
 
+## What to ask your LLM
+
+1. *"Write it in Geng. Read `geng help --llm` first."*
+2. *"Put every rule in the spec into the types: ranges, lengths, which fields
+   depend on which. Keep going until it builds."* ([Refinement types](@/docs/intro-to-refinement-types.md))
+3. *"Run `geng report proofs`. For each fallback it lists, either remove it
+   or tell me why it should stay."* ([The proofs report](@/docs/proofs-report.md))
+4. *"Write the protocol as a `Geng.Explore` test, with its rules as checks,
+   and fix the code until every state passes and every lock is eventually
+   released."* ([Testing every order](@/docs/explore.md))
+5. *"Write a simulation of the whole program, and fix it until
+   `geng simulate` finds no order of events that fails."* ([Simulating a program](@/docs/simulation.md))
+
+Then you review only what the report still lists, not every line.
+
 ## Why Geng
 
 <div class="pillars">
