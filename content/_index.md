@@ -76,6 +76,13 @@ With `p.health = 0` and `p.maxHealth = 1`, it is False.
 
 Each step ends in a check the compiler runs, so you know when the LLM is really done.
 
+And for a design that spans several programs, before any code: *"Model it in
+TLA+ and check it with TLC. Then write the Geng with the model's states and
+messages as its types, one branch for each action."* A 223-line model of our
+[Story Point Saloon](https://github.com/gilramir/story-point-saloon)'s server
+found three faults this way. ([When to use
+TLA+](@/docs/explore.md#when-to-use-tla-instead))
+
 ## Why Geng
 
 <div class="pillars">
